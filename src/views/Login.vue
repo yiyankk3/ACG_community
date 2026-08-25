@@ -1,12 +1,8 @@
 <!-- 登录 -->
 <template>
-  <h2>登录</h2>
+  <h2>登录页面</h2>
 </template>
 
-<script setup>
+<script setup></script>
 
-</script>
-
-<style scoped>
-
-</style>
+<style scoped></style>

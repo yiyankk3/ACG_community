@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "轻音少女第一季ed真的是神曲啊...",
+    "content": "今天重刷了一遍轻音,don't say lazy真的好好听...服设也好时髦,现场版live也超无敌",
+    "animeId": 1,
+    "author": "kkkkon",
+    "likes": 6789,
+    "comments": [
+      { "id": 1, "author": "momo", "content": "今夕是何年", "likes": 1002 },
+      {
+        "id": 2,
+        "author": "少女乐队真好啊",
+        "content": "太经典了,这么多年过去还是很好听",
+        "likes": 983
+      },
+      { "id": 3, "author": "iskraa", "content": "kon是初心啊", "likes": 678 }
+    ]
+  }
+]

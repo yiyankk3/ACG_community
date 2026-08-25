@@ -1,0 +1,40 @@
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+
+// 创建request示例
+const request = axios.create({
+  baseURL: '/api', // 统一路径前缀,接口的基础地址,每个请求只写后半段
+  timeout: 10000, // 超时限制
+})
+
+// 请求拦载器：统一加token
+request.interceptors.request.use(
+  // 请求拦截器收到config（请求配置对象，包含url、method、headers等）
+  (config) => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers.Authorization = 'Bearer ${token}'
+    }
+    return config
+  },
+  (error) => {
+    Promise.reject(error)
+  },
+)
+
+// 响应拦载器：统一解包+处理错误
+request.interceptors.request.use(
+  // 响应拦截器收到response（响应对象，包含status、data、headers等）
+  (response) => response.data, // 返回的是一个对象，response.data.data是最内层数据
+  (error) => {
+    // 401：过期了，清除token+跳登陆页
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token')
+      window.location.href = '/login'
+    }
+    ElMessage.error(error.response?.data?.message || '请求失败')
+    return Promise.reject(error)
+  },
+)
+
+export default request

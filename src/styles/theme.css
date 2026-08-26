@@ -1,0 +1,19 @@
+:root {
+  /* 主色：雾霾蓝（低饱和） */
+  --el-color-primary: #6b8ca8;
+  --el-color-primary-light-3: #97afc2;
+  --el-color-primary-light-5: #b5c6d4;
+  --el-color-primary-light-7: #d3dde5;
+  --el-color-primary-light-8: #e1e8ee;
+  --el-color-primary-light-9: #f0f4f6;
+  --el-color-primary-dark-2: #567086;
+
+  /* 撞色：灰粉（低饱和），占用 warning 语义色 */
+  --el-color-warning: #d4a5a5;
+  --el-color-warning-light-3: #e1c0c0;
+  --el-color-warning-light-5: #ead2d2;
+  --el-color-warning-light-7: #f2e4e4;
+  --el-color-warning-light-8: #f6eded;
+  --el-color-warning-light-9: #fbf6f6;
+  --el-color-warning-dark-2: #aa8484;
+}

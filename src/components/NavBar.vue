@@ -1,13 +1,14 @@
 <!-- Logo + 首页/发布 + 用户区 -->
 <template>
-  <h2>导航栏目</h2>
-  <nav>
-    <RouterLink to="/">首页</RouterLink>
-    <RouterLink to="/publish">发帖</RouterLink>
-    <RouterLink to="/spot">圣地巡礼</RouterLink>
-    <RouterLink v-if="!userStore.token" to="/login">登录</RouterLink>
-    <RouterLink v-else to="/profile">{{ userStore.username }}</RouterLink>
-  </nav>
+  <header>
+    <el-menu mode="horizontal" class="nav" router>
+      <el-menu-item index="/">首页</el-menu-item>
+      <el-menu-item index="/publish">讨论</el-menu-item>
+      <el-menu-item index="/spot">圣地巡礼</el-menu-item>
+      <el-menu-item v-if="!userStore.token" index="/login">登录</el-menu-item>
+      <el-menu-item v-else index="/profile">{{ userStore.username }}</el-menu-item>
+    </el-menu>
+  </header>
   <main>
     <RouterView />
   </main>
@@ -18,4 +19,8 @@ import { useUserStore } from '@/stores/user'
 const userStore = useUserStore()
 </script>
 
-<style scoped></style>
+<style scoped>
+.nav:deep(.el-menu-item:hover) {
+  background: #999;
+}
+</style>

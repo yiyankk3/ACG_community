@@ -4,18 +4,24 @@ import { defineStore } from 'pinia'
 export const useUserStore = defineStore('user', () => {
   // state
   const token = ref(localStorage.getItem('token') || '')
+  const username = ref(localStorage.getItem('username') || '')
 
   // action
-  const SetToken = (t: string) => {
+  const SetToken = (t: string, name: string) => {
     token.value = t
+    username.value = name
     localStorage.setItem('token', t)
+    localStorage.setItem('username', name)
   }
 
-  const LogOut = () => {
+  const RemoveToken = () => {
     token.value = ''
+    username.value = ''
     localStorage.removeItem('token')
+    localStorage.removeItem('username')
   }
 
-  // getter
-  return { token, SetToken, LogOut }
+  // getter：无
+
+  return { token, username, SetToken, RemoveToken }
 })

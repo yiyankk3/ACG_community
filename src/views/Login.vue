@@ -55,7 +55,7 @@ const LoginIn = async () => {
   if (!FormRef.value) return // 表单实例是否挂载
   await FormRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
   const token = 'mock-token-' + Date.now() // 假的token
-  userStore.SetToken(token)
+  userStore.SetToken(token, form.username)
   router.push('/')
 }
 </script>

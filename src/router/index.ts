@@ -51,7 +51,7 @@ const router = createRouter({
 })
 
 //路由守卫
-router.beforeEach((to, from) => {
+router.beforeEach((to) => {
   const isLoggedIn = localStorage.getItem('token')
 
   //未登录要去需要权限的界面（个人主页+发帖界面）,重定位登录界面

@@ -19,8 +19,4 @@ import { useUserStore } from '@/stores/user'
 const userStore = useUserStore()
 </script>
 
-<style scoped>
-.nav:deep(.el-menu-item:hover) {
-  background: #999;
-}
-</style>
+<style scoped></style>

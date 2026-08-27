@@ -8,12 +8,12 @@
   --el-color-primary-light-9: #f0f4f6;
   --el-color-primary-dark-2: #567086;
 
-  /* 撞色：灰粉（低饱和），占用 warning 语义色 */
-  --el-color-warning: #d4a5a5;
-  --el-color-warning-light-3: #e1c0c0;
-  --el-color-warning-light-5: #ead2d2;
-  --el-color-warning-light-7: #f2e4e4;
-  --el-color-warning-light-8: #f6eded;
-  --el-color-warning-light-9: #fbf6f6;
-  --el-color-warning-dark-2: #aa8484;
+  /* 撞色：灰粉（低饱和），占用 info 语义色 */
+  --el-color-info: #d4a5a5;
+  --el-color-info-light-3: #e1c0c0;
+  --el-color-info-light-5: #ead2d2;
+  --el-color-info-light-7: #f2e4e4;
+  --el-color-info-light-8: #f6eded;
+  --el-color-info-light-9: #fbf6f6;
+  --el-color-info-dark-2: #aa8484;
 }

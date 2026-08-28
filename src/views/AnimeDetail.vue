@@ -41,7 +41,6 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { RouterLink } from 'vue-router'
 import { computed } from 'vue'
 
 import AnimeList from '@/mock/anime.json'
@@ -60,12 +59,6 @@ const SelectPost = computed(() => {
 </script>
 
 <style scoped>
-.page {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-  padding: 40px 20px;
-}
-
 .detail {
   display: flex;
   max-width: 1100px;
@@ -154,7 +147,7 @@ const SelectPost = computed(() => {
 .charaitem {
   margin: 0;
   padding: 6px 14px;
-  background: #ffffff;
+  background: #fff;
   color: var(--el-color-primary);
   font-size: 13px;
   font-weight: 500;
@@ -164,7 +157,7 @@ const SelectPost = computed(() => {
 
 .charaitem:hover {
   background: var(--el-color-primary);
-  color: #ffffff;
+  color: #fff;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }

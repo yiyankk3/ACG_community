@@ -53,7 +53,6 @@ const GetDetail = () => {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 .title {
   font-size: 16px;
 }
@@ -63,13 +62,5 @@ const GetDetail = () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.likes {
-  position: absolute;
-  bottom: 8px;
-  right: 20px;
-  margin: 0;
-  font-size: x-small;
-  color: #999;
 }
 </style>

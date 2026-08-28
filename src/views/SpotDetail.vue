@@ -3,10 +3,6 @@
   <h2>圣地巡礼</h2>
 </template>
 
-<script setup>
+<script setup></script>
 
-</script>
-
-<style scoped>
-
-</style>
+<style scoped></style>

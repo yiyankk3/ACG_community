@@ -17,3 +17,20 @@
   --el-color-info-light-9: #fbf6f6;
   --el-color-info-dark-2: #aa8484;
 }
+
+/* 背景 */
+.page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  padding: 40px 20px;
+}
+
+/* 全局点赞样式 */
+.likes {
+  position: absolute;
+  bottom: 8px;
+  right: 20px;
+  margin: 0;
+  font-size: x-small;
+  color: #999;
+}

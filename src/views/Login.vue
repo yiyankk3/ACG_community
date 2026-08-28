@@ -1,20 +1,20 @@
 <!-- 登录 -->
 <template>
-  <div>
-    <!-- 校验规则在el-form统一配置，通过prop分发到每个el-form-item-->
-    <el-form :model="form" :rules="rules" ref="FormRef">
-      <h2>登录</h2>
+  <div class="page">
+    <div class="base">
+      <!-- 校验规则在el-form统一配置，通过prop分发到每个el-form-item-->
+      <el-form :model="form" :rules="rules" ref="FormRef">
+        <el-form-item label="账号：" prop="username">
+          <el-input v-model="form.username" placeholder="账号"></el-input>
+        </el-form-item>
 
-      <el-form-item label="账号：" prop="username">
-        <el-input v-model="form.username" placeholder="账号"></el-input>
-      </el-form-item>
+        <el-form-item label="密码：" prop="password">
+          <el-input v-model="form.password" type="password" placeholder="密码" show-password />
+        </el-form-item>
 
-      <el-form-item label="密码：" prop="password">
-        <el-input v-model="form.password" type="password" placeholder="密码" show-password />
-      </el-form-item>
-
-      <el-button type="primary" @click="LoginIn">登录</el-button>
-    </el-form>
+        <el-button type="primary" @click="LoginIn">登录</el-button>
+      </el-form>
+    </div>
   </div>
 </template>
 

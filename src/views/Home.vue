@@ -1,26 +1,28 @@
 <!-- 首页(作品列表：（标签筛选 + 搜索）) -->
 <template>
-  <!-- 搜索框 -->
-  <el-input class="search" v-model="SearchInput" placeholder="输入作品名" clearable />
+  <div class="page">
+    <!-- 搜索框 -->
+    <el-input class="search" v-model="SearchInput" placeholder="输入作品名" clearable />
 
-  <!-- 标签栏 -->
-  <div class="tags">
-    <el-tag
-      class="tagitem"
-      v-for="tag of TagList"
-      :key="tag"
-      @click="SelectTag(tag)"
-      :type="TargetTag === tag ? 'info' : 'primary'"
-    >
-      #{{ tag }}
-    </el-tag>
-  </div>
+    <!-- 标签栏 -->
+    <div class="tags">
+      <el-tag
+        class="tagitem"
+        v-for="tag of TagList"
+        :key="tag"
+        @click="SelectTag(tag)"
+        :type="TargetTag === tag ? 'info' : 'primary'"
+      >
+        #{{ tag }}
+      </el-tag>
+    </div>
 
-  <!-- 作品列表 -->
-  <div class="grid">
-    <a v-if="TargetAnimeList.length === 0" class="empty">没有目标内容</a>
-    <!-- 父传子props -->
-    <AnimeCard v-else v-for="anime of TargetAnimeList" :key="anime.id" :anime="anime" />
+    <!-- 作品列表 -->
+    <div class="grid">
+      <a v-if="TargetAnimeList.length === 0" class="empty">没有目标内容</a>
+      <!-- 父传子props -->
+      <AnimeCard v-else v-for="anime of TargetAnimeList" :key="anime.id" :anime="anime" />
+    </div>
   </div>
 </template>
 

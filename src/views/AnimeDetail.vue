@@ -30,18 +30,33 @@
         </div>
       </div>
     </div>
+
     <!-- 讨论贴 -->
+    <div class="posts">
+      <a v-if="SelectPost.length === 0" class="empty">没有相关帖子</a>
+      <PostCard v-else v-for="post of SelectPost" :key="post.id" :post="post" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { RouterLink } from 'vue-router'
-import AnimeList from '@/mock/anime.json'
+import { computed } from 'vue'
 
+import AnimeList from '@/mock/anime.json'
+import PostList from '@/mock/posts.json'
+
+import PostCard from '@/components/PostCard.vue'
+
+// 获取作品id
 const route = useRoute()
 const animeId = Number(route.params.id)
 const anime = AnimeList.find((a) => a.id === animeId)
+
+const SelectPost = computed(() => {
+  return PostList.filter((a) => a.animeId === animeId)
+})
 </script>
 
 <style scoped>
@@ -167,5 +182,14 @@ const anime = AnimeList.find((a) => a.id === animeId)
   color: var(--el-color-primary-dark-2);
   line-height: 1.8;
   font-size: 15px;
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  gap: 20px;
 }
 </style>

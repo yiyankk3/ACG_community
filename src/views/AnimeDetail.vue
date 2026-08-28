@@ -1,12 +1,171 @@
-<!-- 番剧详情 + 追番按钮 + 讨论帖 + 取景地 -->
+<!-- 详情 + follow + 讨论帖 + 取景地 -->
 <template>
-  <h2>番剧详情</h2>
+  <div class="page">
+    <!-- 详情介绍 -->
+    <div v-if="anime" class="detail">
+      <!-- 图片 -->
+      <div class="coverwrap">
+        <img :src="anime.cover" class="cover" />
+      </div>
+
+      <!-- 信息 -->
+      <div class="information">
+        <!-- 基础信息:标题+标签 -->
+        <div class="base">
+          <h1 class="title">{{ anime.title }}</h1>
+          <div class="tags">
+            <el-tag v-for="tag of anime.tags" :key="tag" class="tagitem">#{{ tag }}</el-tag>
+          </div>
+          <!-- follow按钮 -->
+        </div>
+
+        <!-- 角色 -->
+        <div class="charas">
+          <p v-for="chara of anime.character" :key="chara" class="charaitem">{{ chara }}</p>
+        </div>
+
+        <!-- 简介 -->
+        <div class="descbox">
+          <p class="desc">简介: {{ anime.desc }}</p>
+        </div>
+      </div>
+    </div>
+    <!-- 讨论贴 -->
+  </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { useRoute } from 'vue-router'
+import { RouterLink } from 'vue-router'
+import AnimeList from '@/mock/anime.json'
 
+const route = useRoute()
+const animeId = Number(route.params.id)
+const anime = AnimeList.find((a) => a.id === animeId)
 </script>
 
 <style scoped>
+.page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  padding: 40px 20px;
+}
 
+.detail {
+  display: flex;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px;
+  gap: 36px;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.detail:hover {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* 封面区域 */
+.coverwrap {
+  flex: 0 0 260px;
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  object-fit: cover;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+  display: block;
+}
+
+.cover:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* 信息区域 */
+.information {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 标题 + 标签 */
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--el-color-primary-light-7);
+}
+
+.title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.tags {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 角色列表 */
+.charas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+  margin: 0;
+  background: var(--el-color-primary-light-9);
+  border-radius: 14px;
+  border: 1px solid var(--el-color-primary-light-7);
+}
+
+.charaitem {
+  margin: 0;
+  padding: 6px 14px;
+  background: #ffffff;
+  color: var(--el-color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.charaitem:hover {
+  background: var(--el-color-primary);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* 简介 */
+.descbox {
+  background: var(--el-color-info-light-9);
+  border-left: 4px solid var(--el-color-info-dark-2);
+  border-radius: 0 14px 14px 0;
+  padding: 20px 24px;
+}
+
+.desc {
+  margin: 0;
+  color: var(--el-color-primary-dark-2);
+  line-height: 1.8;
+  font-size: 15px;
+}
 </style>

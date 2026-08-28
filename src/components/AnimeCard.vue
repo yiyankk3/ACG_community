@@ -4,7 +4,7 @@
     <img :src="anime.cover" class="cover" alt="anime.title" />
     <h3 class="title">{{ anime.title }}</h3>
     <div class="tags">
-      <el-tag v-for="tag of anime.tags" :key="tag" size="small">{{ tag }}</el-tag>
+      <el-tag v-for="tag of anime.tags" :key="tag" size="small">#{{ tag }}</el-tag>
     </div>
   </div>
 </template>

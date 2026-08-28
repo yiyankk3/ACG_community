@@ -12,7 +12,7 @@
       @click="SelectTag(tag)"
       :type="TargetTag === tag ? 'info' : 'primary'"
     >
-      {{ tag }}
+      #{{ tag }}
     </el-tag>
   </div>
 

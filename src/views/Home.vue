@@ -1,5 +1,8 @@
 <!-- 首页(作品列表：（标签筛选 + 搜索）) -->
 <template>
+  <!-- 搜索框 -->
+  <el-input class="search" v-model="SearchInput" placeholder="输入作品名" clearable />
+
   <!-- 标签栏 -->
   <div class="tags">
     <el-tag
@@ -15,8 +18,9 @@
 
   <!-- 作品列表 -->
   <div class="grid">
+    <a v-if="TargetAnimeList.length === 0" class="empty">没有目标内容</a>
     <!-- 父传子props -->
-    <AnimeCard v-for="anime of TargetAnimeList" :key="anime.id" :anime="anime" />
+    <AnimeCard v-else v-for="anime of TargetAnimeList" :key="anime.id" :anime="anime" />
   </div>
 </template>
 
@@ -31,14 +35,26 @@ const TagList = ['全部', ...new Set(AnimeList.flatMap((a) => a.tags))]
 // 被选中的tag
 const TargetTag = ref('全部')
 
+// 搜索内容
+const SearchInput = ref('')
+
 const SelectTag = (tag: string) => {
   TargetTag.value = tag
 }
 
-// 过滤tag筛选结果
+// 过滤tag筛选/搜索结果
 const TargetAnimeList = computed(() => {
-  if (!TargetTag.value || TargetTag.value === '全部') return AnimeList
-  return AnimeList.filter((a) => a.tags.includes(TargetTag.value)) //选中tag，过滤目标数据
+  let list = AnimeList
+
+  // 1.tag筛选
+  if (TargetTag.value && TargetTag.value !== '全部') {
+    list = AnimeList.filter((a) => a.tags.includes(TargetTag.value)) //选中tag，过滤目标数据
+  }
+  // 2.搜索筛选
+  if (SearchInput.value) {
+    list = AnimeList.filter((a) => a.title.includes(SearchInput.value))
+  }
+  return list
 })
 </script>
 
@@ -55,5 +71,9 @@ const TargetAnimeList = computed(() => {
   flex-wrap: wrap;
   padding: 10px;
   gap: 10px;
+}
+
+.empty {
+  color: #999;
 }
 </style>

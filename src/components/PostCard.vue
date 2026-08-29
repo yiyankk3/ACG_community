@@ -3,12 +3,17 @@
     <p class="author">{{ post.author }}</p>
     <h2 class="title">{{ post.title }}</h2>
     <p class="content">{{ post.content }}</p>
-    <p class="likes">点赞 {{ post.likes }}</p>
+    <img :src="isLiked ? good : ungood" @click.stop="SwitchGood" class="good" />
+    <p class="likes">点赞 {{ likeCount }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { usePostLike } from '@/composables/PostLike'
+import good from '@/icon/good.png'
+import ungood from '@/icon/ungood.png'
+
 const router = useRouter()
 
 interface Post {
@@ -24,6 +29,9 @@ const props = defineProps<{ post: Post }>()
 const GetDetail = () => {
   router.push(`/post/${props.post.id}`)
 }
+
+// 帖子点赞模块：复用组合式函数
+const { isLiked, likeCount, SwitchGood } = usePostLike(props.post.id, props.post.likes)
 </script>
 
 <style scoped>

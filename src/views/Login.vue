@@ -24,8 +24,10 @@ import { reactive, ref } from 'vue'
 
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { useLikeStore } from '@/stores/like'
 
 const userStore = useUserStore()
+const likeStore = useLikeStore()
 const router = useRouter()
 
 // 表单引用
@@ -56,6 +58,7 @@ const LoginIn = async () => {
   await FormRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
   const token = 'mock-token-' + Date.now() // 假的token
   userStore.SetToken(token, form.username)
+  likeStore.loadLike() //加载当前用户点赞状态
   router.push('/')
 }
 </script>

@@ -6,7 +6,8 @@
         <h2 class="pauthor">{{ post.author }}</h2>
         <p class="ptitle">{{ post.title }}</p>
         <p class="pcontent">{{ post.content }}</p>
-        <p class="likes">{{ post.likes }}</p>
+        <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
+        <p class="likes">{{ likeCount }}</p>
       </div>
 
       <div class="comments">
@@ -21,12 +22,23 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useLikeStore } from '@/stores/like'
+import { usePostLike } from '@/composables/PostLike'
 import PostList from '@/mock/posts.json'
+import good from '@/icon/good.png'
+import ungood from '@/icon/ungood.png'
 
 const route = useRoute()
 const postId = Number(route.params.id)
 const post = PostList.find((a) => a.id === postId)
+
+// 点赞模块
+const likeStore = useLikeStore()
+
+// 帖子点赞模块：复用组合式函数
+const { isLiked, likeCount, SwitchGood } = usePostLike(postId, post.likes)
 </script>
 
 <style scoped>

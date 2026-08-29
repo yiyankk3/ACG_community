@@ -52,6 +52,7 @@ import PostCard from '@/components/PostCard.vue'
 const route = useRoute()
 const animeId = Number(route.params.id)
 const anime = AnimeList.find((a) => a.id === animeId)
+const isFollow = Boolean(false)
 
 const SelectPost = computed(() => {
   return PostList.filter((a) => a.animeId === animeId)

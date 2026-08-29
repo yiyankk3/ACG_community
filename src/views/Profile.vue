@@ -11,13 +11,16 @@
 
 <script setup>
 import { useUserStore } from '@/stores/user'
+import { useLikeStore } from '@/stores/like'
 import { useRouter } from 'vue-router'
 
 const userStore = useUserStore()
+const likeStore = useLikeStore()
 const router = useRouter()
 
 const LogOut = () => {
   userStore.RemoveToken()
+  likeStore.loadLike() //加载当前账号点赞状态
   router.push('/')
 }
 </script>

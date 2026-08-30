@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router'
 
 export function usePostLike(postId: number, count: number) {
   const likeStore = useLikeStore()
-  const useStore = useUserStore()
+  const userStore = useUserStore()
   const router = useRouter()
 
   const isLiked = computed(() => likeStore.isPostLiked(postId)) // 是否赞过
@@ -15,7 +15,7 @@ export function usePostLike(postId: number, count: number) {
   // @click
   const SwitchGood = () => {
     // 未登录路由跳转
-    if (!useStore.username) {
+    if (!userStore.username) {
       router.push('/login')
       return
     }

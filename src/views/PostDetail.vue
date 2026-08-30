@@ -3,39 +3,33 @@
   <div class="page">
     <div class="info">
       <div class="base">
-        <h2 class="pauthor">{{ post.author }}</h2>
-        <p class="ptitle">{{ post.title }}</p>
-        <p class="pcontent">{{ post.content }}</p>
+        <h2 class="author">{{ post.author }}</h2>
+        <p class="title">{{ post.title }}</p>
+        <p class="content">{{ post.content }}</p>
         <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
         <p class="likes">{{ likeCount }}</p>
       </div>
-
-      <div class="comments">
-        <div v-for="comment of post.comments" :key="comment.id" class="comment">
-          <h2 class="author">{{ comment.author }}</h2>
-          <p class="ccontent">{{ comment.content }}</p>
-          <p class="likes">{{ comment.likes }}</p>
-        </div>
-      </div>
+      <CommentCard
+        v-for="comment of post.comments"
+        :key="comment.id"
+        :comment="comment"
+        :pid="post.id"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useLikeStore } from '@/stores/like'
-import { usePostLike } from '@/composables/PostLike'
+import { usePostLike } from '@/composables/usePostLike'
 import PostList from '@/mock/posts.json'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
+import CommentCard from '@/components/CommentCard.vue'
 
 const route = useRoute()
 const postId = Number(route.params.id)
 const post = PostList.find((a) => a.id === postId)
-
-// 点赞模块
-const likeStore = useLikeStore()
 
 // 帖子点赞模块：复用组合式函数
 const { isLiked, likeCount, SwitchGood } = usePostLike(postId, post.likes)
@@ -65,19 +59,20 @@ const { isLiked, likeCount, SwitchGood } = usePostLike(postId, post.likes)
 .base:hover {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
 }
-
 .author {
-  padding: 5px;
+  display: inline-block;
   max-width: 30%;
-  font-size: small;
-  color: #fff;
-  background: var(--el-color-primary);
+  padding: 8px;
+  background: var(--el-color-primary-light-9);
   border-radius: 8px;
+  color: var(--el-color-primary-dark-2);
+  font-size: small;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ptitle {
+.title {
   margin: 0;
   font-size: 22px;
   font-weight: 700;
@@ -85,18 +80,11 @@ const { isLiked, likeCount, SwitchGood } = usePostLike(postId, post.likes)
   color: var(--el-color-primary-dark-2);
   letter-spacing: 0.3px;
 }
-.pcontent {
+.content {
   margin: 0;
   font-size: 15px;
   font-weight: 400;
   line-height: 1.9;
   color: var(--el-color-primary);
-}
-.comment {
-  display: flex;
-  flex-direction: column;
-  border-bottom: 1px solid var(--el-color-primary-light-5);
-  position: relative;
-  padding: 0px 10px 20px;
 }
 </style>

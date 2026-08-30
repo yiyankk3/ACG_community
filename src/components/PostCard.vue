@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { usePostLike } from '@/composables/PostLike'
+import { usePostLike } from '@/composables/usePostLike'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 

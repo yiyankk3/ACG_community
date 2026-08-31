@@ -8,10 +8,8 @@
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '@/stores/user'
-import { useLikeStore } from '@/stores/like'
-import { useRouter } from 'vue-router'
-import { computed } from 'vue'
+import { useInteractionStore } from '@/stores/interaction'
+import { useToggle } from '@/composables/useToggle'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 
@@ -23,19 +21,16 @@ interface Comment {
 }
 const props = defineProps<{ comment: Comment; pid: number }>()
 
-// 评论点赞模块
-const userStore = useUserStore()
-const likeStore = useLikeStore()
-const router = useRouter()
-const isLiked = computed(() => likeStore.isCommentLiked(props.pid, props.comment.id))
-const likeCount = computed(() => props.comment.likes + (isLiked.value ? 1 : 0))
-const SwitchGood = () => {
-  if (!userStore.username) {
-    router.push('/login')
-    return
-  }
-  likeStore.switchCommentLike(props.pid, props.comment.id)
-}
+const interactionStore = useInteractionStore()
+const key = `${props.pid}_${props.comment.id}`
+const {
+  isActive: isLiked,
+  count: likeCount,
+  toggle: SwitchGood,
+} = useToggle(key, props.comment.likes, {
+  isActive: interactionStore.isCommentLiked,
+  toggle: interactionStore.toggleCommentLike,
+})
 </script>
 
 <style scoped>

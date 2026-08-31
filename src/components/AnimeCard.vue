@@ -1,7 +1,7 @@
 <!-- 作品卡片：封面 + 标题 + 标签 -->
 <template>
   <div class="card" @click="GetDetail">
-    <img :src="anime.cover" class="cover" alt="anime.title" />
+    <img :src="anime.cover" class="cover" :alt="anime.title" />
     <h3 class="title">{{ anime.title }}</h3>
     <div class="tags">
       <el-tag v-for="tag of anime.tags" :key="tag" size="small">#{{ tag }}</el-tag>
@@ -41,9 +41,11 @@ const GetDetail = () => {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
 }
 .cover {
-  border-radius: 12px;
   width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
   object-fit: cover;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
   display: block;
 }
 .title {

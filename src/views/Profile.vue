@@ -1,28 +1,50 @@
 <!-- 我的追番 + 我的收藏（需登录） -->
 <template>
   <div class="page">
-    <div class="base">
-      <h2>个人主页</h2>
-      <h3>用户名：{{ userStore.username }}</h3>
-      <el-button type="primary" @click="LogOut">退出登录</el-button>
+    <div class="follow">
+      <h2 class="followInfo">myFollow</h2>
+      <div class="myFollow">
+        <h2 v-if="targetAnime.length === 0">没有目标内容</h2>
+        <AnimeCard v-else v-for="anime of targetAnime" :key="anime.id" :anime="anime" />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { useUserStore } from '@/stores/user'
-import { useLikeStore } from '@/stores/like'
-import { useRouter } from 'vue-router'
+import { useInteractionStore } from '@/stores/interaction'
+import { computed } from 'vue'
 
-const userStore = useUserStore()
-const likeStore = useLikeStore()
-const router = useRouter()
+import AnimeCard from '@/components/AnimeCard.vue'
+import AnimeList from '@/mock/anime.json'
 
-const LogOut = () => {
-  userStore.RemoveToken()
-  likeStore.loadLike() //加载当前账号点赞状态
-  router.push('/')
-}
+const interactionStore = useInteractionStore()
+
+// follow的作品列表展示：复用AnimeCard
+const targetAnime = computed(() => {
+  return AnimeList.filter((a) => interactionStore.followId.includes(a.id))
+})
 </script>
 
-<style scoped></style>
+<style scoped>
+.base {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+}
+.followInfo {
+  font-size: 15px;
+  font-weight: 500;
+  width: 10%;
+  padding: 5px;
+  color: #fff;
+  border-radius: 8px;
+  background: var(--el-color-info-light-3);
+}
+.myFollow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /*自动计算列数*/
+  gap: 10px;
+  padding: 20px;
+}
+</style>

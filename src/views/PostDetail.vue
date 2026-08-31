@@ -21,18 +21,27 @@
 
 <script setup>
 import { useRoute } from 'vue-router'
-import { usePostLike } from '@/composables/usePostLike'
+import { useToggle } from '@/composables/useToggle'
 import PostList from '@/mock/posts.json'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 import CommentCard from '@/components/CommentCard.vue'
+import { useInputTag } from 'element-plus/es/components/input-tag/src/composables/use-input-tag.mjs'
+import { useInteractionStore } from '@/stores/interaction'
 
 const route = useRoute()
 const postId = Number(route.params.id)
 const post = PostList.find((a) => a.id === postId)
 
-// 帖子点赞模块：复用组合式函数
-const { isLiked, likeCount, SwitchGood } = usePostLike(postId, post.likes)
+const interactionStore = useInteractionStore()
+const {
+  isActive: isLiked,
+  count: likeCount,
+  toggle: SwitchGood,
+} = useToggle(postId, post.likes, {
+  isActive: interactionStore.isPostLiked,
+  toggle: interactionStore.togglePostLike,
+})
 </script>
 
 <style scoped>

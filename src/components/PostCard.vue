@@ -10,11 +10,13 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { usePostLike } from '@/composables/usePostLike'
+import { useToggle } from '@/composables/useToggle'
+import { useInteractionStore } from '@/stores/interaction'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 
 const router = useRouter()
+const interactionStore = useInteractionStore()
 
 interface Post {
   id: number
@@ -31,7 +33,14 @@ const GetDetail = () => {
 }
 
 // 帖子点赞模块：复用组合式函数
-const { isLiked, likeCount, SwitchGood } = usePostLike(props.post.id, props.post.likes)
+const {
+  isActive: isLiked,
+  count: likeCount,
+  toggle: SwitchGood,
+} = useToggle(props.post.id, props.post.likes, {
+  isActive: interactionStore.isPostLiked,
+  toggle: interactionStore.togglePostLike,
+})
 </script>
 
 <style scoped>

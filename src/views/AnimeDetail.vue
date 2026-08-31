@@ -5,7 +5,7 @@
     <div v-if="anime" class="detail">
       <!-- 图片 -->
       <div class="coverwrap">
-        <img :src="anime.cover" class="cover" />
+        <img :src="anime.cover" class="cover" :alt="anime.title" />
       </div>
 
       <!-- 信息 -->
@@ -17,6 +17,12 @@
             <el-tag v-for="tag of anime.tags" :key="tag" class="tagitem">#{{ tag }}</el-tag>
           </div>
           <!-- follow按钮 -->
+          <div class="followbut">
+            <el-button @click="switchFollow" :type="isFollowed ? 'info' : 'primary'">
+              {{ isFollowed ? 'UNFOLLOW' : 'FOLLOW' }}
+              <span class="follow-count">{{ followCount }}</span>
+            </el-button>
+          </div>
         </div>
 
         <!-- 角色 -->
@@ -42,20 +48,30 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { computed } from 'vue'
+import { useToggle } from '@/composables/useToggle'
+import { useInteractionStore } from '@/stores/interaction'
 
 import AnimeList from '@/mock/anime.json'
 import PostList from '@/mock/posts.json'
-
 import PostCard from '@/components/PostCard.vue'
 
 // 获取作品id
 const route = useRoute()
 const animeId = Number(route.params.id)
-const anime = AnimeList.find((a) => a.id === animeId)
-const isFollow = Boolean(false)
+const anime = AnimeList.find((a) => a.id === animeId)!
 
 const SelectPost = computed(() => {
   return PostList.filter((a) => a.animeId === animeId)
+})
+
+const interactionStore = useInteractionStore()
+const {
+  isActive: isFollowed,
+  count: followCount,
+  toggle: switchFollow,
+} = useToggle(animeId, anime.followCount, {
+  isActive: interactionStore.isFollowed,
+  toggle: interactionStore.toggleFollow,
 })
 </script>
 
@@ -117,7 +133,15 @@ const SelectPost = computed(() => {
   padding-bottom: 20px;
   border-bottom: 1px solid var(--el-color-primary-light-7);
 }
-
+/* follow人数 */
+.follow-count {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
 .title {
   margin: 0;
   font-size: 30px;

@@ -28,12 +28,6 @@ const routes = [
     component: () => import('../views/PostDetail.vue'),
   },
   {
-    path: '/publish',
-    name: 'publish',
-    component: () => import('../views/Publish.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
     path: '/spot',
     name: 'spot',
     component: () => import('../views/SpotDetail.vue'),

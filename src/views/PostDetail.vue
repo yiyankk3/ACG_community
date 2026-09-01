@@ -1,7 +1,7 @@
 <!-- 帖子详情 + 评论 + 点赞-->
 <template>
   <div class="page">
-    <div class="info">
+    <div v-if="post" class="info">
       <div class="base">
         <h2 class="author">{{ post.author }}</h2>
         <p class="title">{{ post.title }}</p>
@@ -25,7 +25,7 @@
       </div>
 
       <CommentCard
-        v-for="comment of post.comments"
+        v-for="comment of allComment"
         :key="comment.id"
         :comment="comment"
         :pid="post.id"
@@ -39,7 +39,8 @@ import { useRoute } from 'vue-router'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
 import { useUserStore } from '@/stores/user'
-import { ref, reactive } from 'vue'
+import { usePostStore } from '@/stores/post'
+import { ref, reactive, computed } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import PostList from '@/mock/posts.json'
 import good from '@/icon/good.png'
@@ -48,8 +49,10 @@ import CommentCard from '@/components/CommentCard.vue'
 
 const route = useRoute()
 const userStore = useUserStore()
+const postStore = usePostStore()
+
 const postId = Number(route.params.id)
-const post = reactive(PostList.find((a) => a.id === postId)!)
+const post = reactive([...PostList, ...postStore.userPost].find((a) => a.id === postId)!)
 
 // 帖子点赞+持久化
 const interactionStore = useInteractionStore()
@@ -62,7 +65,12 @@ const {
   toggle: interactionStore.togglePostLike,
 })
 
-// 评论（未实现持久化）
+// 评论(持久化）
+const allComment = computed(() => [
+  ...post.comments, // mock 原始评论在前
+  ...(postStore.userComment[postId] || []), // 用户新增评论在后
+])
+
 // 表单引用
 const FormRef = ref<FormInstance>()
 // 响应式表单数据
@@ -77,7 +85,7 @@ const rules: FormRules = {
 const submitComment = async () => {
   if (!FormRef.value) return // 表单实例是否挂载
   await FormRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
-  post.comments.push({
+  postStore.addComment(postId, {
     id: Date.now(),
     author: userStore.username,
     content: form.content,

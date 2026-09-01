@@ -11,15 +11,9 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-const router = useRouter()
+import type { Anime } from '@/types/index'
 
-// Anime接口
-interface Anime {
-  id: number
-  title: string
-  cover: string
-  tags: string[]
-}
+const router = useRouter()
 const props = defineProps<{ anime: Anime }>() // 类型声明
 
 const GetDetail = () => {

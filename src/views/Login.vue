@@ -25,10 +25,12 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useInteractionStore } from '@/stores/interaction'
+import { usePostStore } from '@/stores/post'
 
 const userStore = useUserStore()
 const interactionStore = useInteractionStore()
 const router = useRouter()
+const postStore = usePostStore()
 
 // 表单引用
 const FormRef = ref<FormInstance>()
@@ -59,6 +61,7 @@ const LoginIn = async () => {
   const token = 'mock-token-' + Date.now() // 假的token
   userStore.SetToken(token, form.username)
   interactionStore.loadAll() //加载当前用户点赞状态
+  postStore.loadAll() //加载帖子和评论状态
   router.push('/')
 }
 </script>

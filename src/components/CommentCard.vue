@@ -10,15 +10,10 @@
 <script setup lang="ts">
 import { useInteractionStore } from '@/stores/interaction'
 import { useToggle } from '@/composables/useToggle'
+import type { Comment } from '@/types/index'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 
-interface Comment {
-  id: number
-  author: string
-  content: string
-  likes: number
-}
 const props = defineProps<{ comment: Comment; pid: number }>()
 
 const interactionStore = useInteractionStore()

@@ -12,20 +12,12 @@
 import { useRouter } from 'vue-router'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
+import type { Post } from '@/types/index'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 
 const router = useRouter()
 const interactionStore = useInteractionStore()
-
-interface Post {
-  id: number
-  title: string
-  content: string
-  animeId: number
-  author: string
-  likes: number
-}
 const props = defineProps<{ post: Post }>()
 
 const GetDetail = () => {

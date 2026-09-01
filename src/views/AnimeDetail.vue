@@ -13,7 +13,7 @@
       <div class="information">
         <!-- 基础信息:标题+标签 -->
         <div class="base">
-          <h1 class="title">{{ anime.title }}</h1>
+          <h1 class="animetitle">{{ anime.title }}</h1>
           <div class="tags">
             <el-tag v-for="tag of anime.tags" :key="tag" class="tagitem">#{{ tag }}</el-tag>
           </div>
@@ -38,6 +38,7 @@
       </div>
     </div>
 
+    <!-- 发帖 -->
     <div class="publish">
       <el-form :model="form" ref="formRef" :rules="rules" v-if="userStore.username">
         <el-form-item prop="title" class="title">
@@ -52,8 +53,8 @@
 
     <!-- 讨论贴 -->
     <div class="posts">
-      <a v-if="SelectPost.length === 0" class="empty">没有相关帖子</a>
-      <PostCard v-else v-for="post of SelectPost" :key="post.id" :post="post" />
+      <a v-if="!targetPost.length" class="empty">没有相关帖子</a>
+      <PostCard v-else v-for="post of targetPost" :key="post.id" :post="post" />
     </div>
   </div>
 </template>
@@ -65,6 +66,7 @@ import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
 import { useUserStore } from '@/stores/user'
 import type { FormInstance, FormRules } from 'element-plus'
+import { usePostStore } from '@/stores/post'
 
 import AnimeList from '@/mock/anime.json'
 import PostList from '@/mock/posts.json'
@@ -76,10 +78,13 @@ const postList = reactive(PostList)
 const route = useRoute()
 const animeId = Number(route.params.id)
 const anime = reactive(AnimeList.find((a) => a.id === animeId)!)
-
 const userStore = useUserStore()
+const postStore = usePostStore()
 
-// 发帖（未实现持久化）
+const allPost = computed(() => [...postStore.userPost, ...PostList])
+const targetPost = computed(() => allPost.value.filter((a) => a.animeId === animeId))
+
+// 发帖（持久化）
 // 表单实例引用
 const formRef = ref<FormInstance>()
 // 响应式表单数据
@@ -102,7 +107,7 @@ const submitPublish = async () => {
   if (!formRef.value) return
   // 整体校验是否通过
   await formRef.value.validate()
-  postList.unshift({
+  postStore.addPost({
     id: Date.now(),
     title: form.title,
     content: form.content,
@@ -114,10 +119,6 @@ const submitPublish = async () => {
   form.title = ''
   form.content = ''
 }
-
-const SelectPost = computed(() => {
-  return postList.filter((a) => a.animeId === animeId)
-})
 
 // 帖子点赞+持久化
 const interactionStore = useInteractionStore()
@@ -198,7 +199,7 @@ const {
   background: rgba(255, 255, 255, 0.25);
   border-radius: 10px;
 }
-.title {
+.animetitle {
   margin: 0;
   font-size: 30px;
   font-weight: 800;

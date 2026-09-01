@@ -1,4 +1,5 @@
 <!-- 详情 + follow + 讨论帖 + 取景地 -->
+<!-- 新增发帖 -->
 <template>
   <div class="page">
     <!-- 详情介绍 -->
@@ -37,6 +38,18 @@
       </div>
     </div>
 
+    <div class="publish">
+      <el-form :model="form" ref="formRef" :rules="rules" v-if="userStore.username">
+        <el-form-item prop="title" class="title">
+          <el-input v-model="form.title" placeholder="标题" />
+        </el-form-item>
+        <el-form-item prop="content" class="content">
+          <el-input v-model="form.content" type="textarea" :rows="3" placeholder="内容" />
+        </el-form-item>
+        <el-button @click="submitPublish">发布</el-button>
+      </el-form>
+    </div>
+
     <!-- 讨论贴 -->
     <div class="posts">
       <a v-if="SelectPost.length === 0" class="empty">没有相关帖子</a>
@@ -47,23 +60,66 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { computed } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
+import { useUserStore } from '@/stores/user'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import AnimeList from '@/mock/anime.json'
 import PostList from '@/mock/posts.json'
 import PostCard from '@/components/PostCard.vue'
 
-// 获取作品id
+const postList = reactive(PostList)
+
+// 获取作品id和对象
 const route = useRoute()
 const animeId = Number(route.params.id)
-const anime = AnimeList.find((a) => a.id === animeId)!
+const anime = reactive(AnimeList.find((a) => a.id === animeId)!)
+
+const userStore = useUserStore()
+
+// 发帖（未实现持久化）
+// 表单实例引用
+const formRef = ref<FormInstance>()
+// 响应式表单数据
+const form = reactive({ title: '', content: '' })
+// 校验规则
+const rules: FormRules = {
+  title: {
+    required: true,
+    message: '请输入标题',
+    trigger: 'blur',
+  },
+  content: {
+    required: true,
+    message: '请输入内容',
+    trigger: 'blur',
+  },
+}
+const submitPublish = async () => {
+  // 表单实例是否挂载
+  if (!formRef.value) return
+  // 整体校验是否通过
+  await formRef.value.validate()
+  postList.unshift({
+    id: Date.now(),
+    title: form.title,
+    content: form.content,
+    animeId: animeId,
+    author: userStore.username,
+    likes: 0,
+    comments: [],
+  })
+  form.title = ''
+  form.content = ''
+}
 
 const SelectPost = computed(() => {
-  return PostList.filter((a) => a.animeId === animeId)
+  return postList.filter((a) => a.animeId === animeId)
 })
 
+// 帖子点赞+持久化
 const interactionStore = useInteractionStore()
 const {
   isActive: isFollowed,
@@ -209,5 +265,8 @@ const {
   margin: 0 auto;
   padding: 20px;
   gap: 20px;
+}
+.publish {
+  padding-top: 20px;
 }
 </style>

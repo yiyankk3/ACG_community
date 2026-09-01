@@ -9,6 +9,21 @@
         <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
         <p class="likes">{{ likeCount }}</p>
       </div>
+
+      <div class="input">
+        <el-form :model="form" :rules="rules" ref="FormRef" v-if="userStore.username">
+          <el-form-item prop="content">
+            <el-input
+              v-model="form.content"
+              type="textarea"
+              :rows="2"
+              placeholder="写点什么吧..."
+            />
+            <el-button class="inputbut" @click="submitComment">发送</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+
       <CommentCard
         v-for="comment of post.comments"
         :key="comment.id"
@@ -19,20 +34,24 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { useToggle } from '@/composables/useToggle'
+import { useInteractionStore } from '@/stores/interaction'
+import { useUserStore } from '@/stores/user'
+import { ref, reactive } from 'vue'
+import type { FormInstance, FormRules } from 'element-plus'
 import PostList from '@/mock/posts.json'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 import CommentCard from '@/components/CommentCard.vue'
-import { useInputTag } from 'element-plus/es/components/input-tag/src/composables/use-input-tag.mjs'
-import { useInteractionStore } from '@/stores/interaction'
 
 const route = useRoute()
+const userStore = useUserStore()
 const postId = Number(route.params.id)
-const post = PostList.find((a) => a.id === postId)
+const post = reactive(PostList.find((a) => a.id === postId)!)
 
+// 帖子点赞+持久化
 const interactionStore = useInteractionStore()
 const {
   isActive: isLiked,
@@ -42,6 +61,30 @@ const {
   isActive: interactionStore.isPostLiked,
   toggle: interactionStore.togglePostLike,
 })
+
+// 评论（未实现持久化）
+// 表单引用
+const FormRef = ref<FormInstance>()
+// 响应式表单数据
+const form = reactive({ content: '' })
+// 校验规则
+// FormRules：类型注解
+const rules: FormRules = {
+  // required:true 非空校验
+  // trigger:'blur' blur（失焦）时触发校验
+  content: { required: true, message: '请输入内容', trigger: 'blur' },
+}
+const submitComment = async () => {
+  if (!FormRef.value) return // 表单实例是否挂载
+  await FormRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
+  post.comments.push({
+    id: Date.now(),
+    author: userStore.username,
+    content: form.content,
+    likes: 0,
+  })
+  form.content = ''
+}
 </script>
 
 <style scoped>
@@ -95,5 +138,9 @@ const {
   font-weight: 400;
   line-height: 1.9;
   color: var(--el-color-primary);
+}
+.input {
+  display: flex;
+  flex-direction: column;
 }
 </style>

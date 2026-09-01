@@ -1,10 +1,26 @@
 [
   {
     "id": 1,
-    "name": "轻音少女樱丘高中原型",
+    "name": "轻音少女 樱丘高中原型",
     "animeId": 1,
-    "desc": "滋贺县犬上郡丰乡町大字石畑522(丰乡小学旧校舍群)",
-    "image": "https://picsum.photos/300/400",
-    "collected": 564
+    "desc": "豊郷小学校旧校舎群",
+    "image": "/imgs/spot1.png",
+    "collected": 1564
+  },
+  {
+    "id": 2,
+    "name": "去家庭餐厅吧 狂聪烤肉店",
+    "animeId": 2,
+    "desc": "幻の石垣牛 焼肉 弘城 蒲田",
+    "image": "/imgs/spot2.png",
+    "collected": 864
+  },
+  {
+    "id": 3,
+    "name": "去家庭餐厅吧 狂儿芭菲店",
+    "animeId": 2,
+    "desc": "喫茶 チェリー",
+    "image": "/imgs/spot3.png",
+    "collected": 958
   }
 ]

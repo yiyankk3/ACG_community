@@ -6,8 +6,10 @@
         <h2 class="author">{{ post.author }}</h2>
         <p class="title">{{ post.title }}</p>
         <p class="content">{{ post.content }}</p>
-        <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
-        <p class="likes">{{ likeCount }}</p>
+        <div class="like-box">
+          <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
+          <span class="likes">{{ likeCount }}</span>
+        </div>
       </div>
 
       <div class="input">
@@ -96,18 +98,19 @@ const submitComment = async () => {
 </script>
 
 <style scoped>
+/* 帖子详情 */
 .info {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  max-width: 800px;
-  margin: 0 auto;
-  min-width: 0;
+  padding: 20px;
+  gap: 20px;
 }
+
+/* 基本信息 */
 .base {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 10px;
   padding: 0px 15px 35px;
   background: #fff;
   border-radius: 16px;
@@ -119,36 +122,57 @@ const submitComment = async () => {
 .base:hover {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
 }
+
+/* 作者 */
 .author {
   display: inline-block;
-  max-width: 30%;
-  padding: 8px;
+  align-self: flex-start;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 3px 12px;
   background: var(--el-color-primary-light-9);
   border-radius: 8px;
   color: var(--el-color-primary-dark-2);
-  font-size: small;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
+
+/* 帖子标题 */
 .title {
   margin: 0;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
-  color: var(--el-color-primary-dark-2);
+  color: #333;
   letter-spacing: 0.3px;
 }
+
+/* 帖子内容 */
 .content {
   margin: 0;
-  font-size: 15px;
-  font-weight: 400;
+  color: #666;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.9;
-  color: var(--el-color-primary);
 }
+
+/* 评论区域 */
 .input {
   display: flex;
   flex-direction: column;
+}
+.input :deep(.el-button) {
+  margin-top: 10px;
+  border-radius: 20px;
+  padding: 10px 32px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  border: none;
+  color: #fff;
+  background: var(--el-color-primary);
+  box-shadow: 0 4px 14px rgba(107, 140, 168, 0.3);
+  transition: all 0.3s ease;
+}
+.input :deep(.el-button:hover) {
+  box-shadow: 0 6px 20px rgba(107, 140, 168, 0.4);
+  transform: translateY(-2px);
 }
 </style>

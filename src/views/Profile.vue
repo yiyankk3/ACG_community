@@ -4,9 +4,16 @@
     <div class="follow">
       <h2 class="followInfo">myFollow</h2>
       <div class="myFollow">
-        <h2 v-if="targetAnime.length === 0">没有目标内容</h2>
+        <a class="empty" v-if="targetAnime.length === 0">没有目标内容</a>
         <AnimeCard v-else v-for="anime of targetAnime" :key="anime.id" :anime="anime" />
       </div>
+    </div>
+    <div class="collect">
+      <h2 class="collectInfo">myCollect</h2>
+    </div>
+    <div class="myCollect">
+      <span class="empty" v-if="targetSpot.length === 0">没有目标内容</span>
+      <SpotCard v-else v-for="spot of targetSpot" :key="spot.id" :spot="spot" />
     </div>
   </div>
 </template>
@@ -17,6 +24,8 @@ import { computed } from 'vue'
 
 import AnimeCard from '@/components/AnimeCard.vue'
 import AnimeList from '@/mock/anime.json'
+import SpotCard from '@/components/SpotCard.vue'
+import SpotList from '@/mock/spots.json'
 
 const interactionStore = useInteractionStore()
 
@@ -24,27 +33,34 @@ const interactionStore = useInteractionStore()
 const targetAnime = computed(() => {
   return AnimeList.filter((a) => interactionStore.followId.includes(a.id))
 })
+// collect的地点列表展示：复用SpotCard
+const targetSpot = computed(() => {
+  return SpotList.filter((a) => interactionStore.spotId.includes(a.id))
+})
 </script>
 
 <style scoped>
-.base {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-}
-.followInfo {
+.followInfo,
+.collectInfo {
+  display: inline-block;
   font-size: 15px;
   font-weight: 500;
-  width: 10%;
-  padding: 5px;
+  padding: 5px 12px;
   color: #fff;
   border-radius: 8px;
-  background: var(--el-color-info-light-3);
+  background: var(--el-color-primary-light-3);
+  margin: 0%;
 }
 .myFollow {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /*自动计算列数*/
   gap: 10px;
   padding: 20px;
+}
+.myCollect {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 8px;
 }
 </style>

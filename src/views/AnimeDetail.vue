@@ -133,43 +133,52 @@ const {
 </script>
 
 <style scoped>
+/* 详情列表 */
 .detail {
   display: flex;
   max-width: 1100px;
   margin: 0 auto;
   padding: 36px;
-  gap: 36px;
-  background: #ffffff;
-  border-radius: 24px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  gap: 40px;
+  background: #fff;
+  border-radius: 28px;
+  border: 1px solid var(--el-color-primary-light-7);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 8px 24px rgba(0, 0, 0, 0.06);
+    0 4px 12px rgba(107, 140, 168, 0.06),
+    0 16px 40px rgba(107, 140, 168, 0.1);
+  transition: all 0.3s ease;
 }
 
 .detail:hover {
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 12px 32px rgba(0, 0, 0, 0.1);
+    0 8px 20px rgba(107, 140, 168, 0.08),
+    0 24px 56px rgba(107, 140, 168, 0.14);
+  transform: translateY(-6px);
 }
 
 /* 封面区域 */
 .coverwrap {
-  flex: 0 0 260px;
+  flex: 0 0 280px;
+  position: relative;
 }
 
 .cover {
   width: 100%;
   aspect-ratio: 3 / 4;
-  border-radius: 16px;
+  border-radius: 18px;
   object-fit: cover;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+  box-shadow:
+    0 8px 20px rgba(107, 140, 168, 0.12),
+    0 20px 44px rgba(107, 140, 168, 0.16);
   display: block;
+  transition: all 0.3s ease;
 }
 
 .cover:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+  transform: translateY(-8px) scale(1.02);
+  box-shadow:
+    0 12px 28px rgba(107, 140, 168, 0.14),
+    0 32px 64px rgba(107, 140, 168, 0.2);
 }
 
 /* 信息区域 */
@@ -177,34 +186,35 @@ const {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   min-width: 0;
 }
 
-/* 标题 + 标签 */
+/* 标题+标签 */
 .base {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 10px;
   align-items: center;
-  padding-bottom: 20px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--el-color-primary-light-7);
 }
-/* follow人数 */
-.follow-count {
-  margin-left: 8px;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-}
+
 .animetitle {
   margin: 0;
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 800;
+  background: linear-gradient(
+    135deg,
+    var(--el-color-primary-dark-2) 0%,
+    var(--el-color-primary) 60%,
+    var(--el-color-primary-light-3) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   letter-spacing: -0.5px;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .tags {
@@ -214,60 +224,142 @@ const {
   gap: 8px;
 }
 
+.tagitem {
+  border: 1px solid var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary-dark-2);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+
+.tagitem:hover {
+  background: var(--el-color-primary);
+  border-color: var(--el-color-primary);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(107, 140, 168, 0.3);
+}
+
 /* 角色列表 */
 .charas {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 16px;
+  padding: 18px 20px;
   margin: 0;
-  background: var(--el-color-primary-light-9);
-  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    var(--el-color-primary-light-9) 0%,
+    var(--el-color-primary-light-8) 100%
+  );
+  border-radius: 16px;
   border: 1px solid var(--el-color-primary-light-7);
 }
 
 .charaitem {
   margin: 0;
-  padding: 6px 14px;
+  padding: 7px 16px;
   background: #fff;
-  color: var(--el-color-primary);
+  color: var(--el-color-primary-dark-2);
   font-size: 13px;
-  font-weight: 500;
-  border-radius: 20px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-weight: 600;
+  border-radius: 24px;
+  border: 1px solid var(--el-color-primary-light-5);
+  box-shadow: 0 2px 6px rgba(107, 140, 168, 0.08);
+  transition: all 0.3s ease;
 }
 
 .charaitem:hover {
   background: var(--el-color-primary);
   color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  border-color: var(--el-color-primary);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(107, 140, 168, 0.3);
 }
 
 /* 简介 */
 .descbox {
-  background: var(--el-color-info-light-9);
-  border-left: 4px solid var(--el-color-info-dark-2);
-  border-radius: 0 14px 14px 0;
-  padding: 20px 24px;
+  background: var(--el-color-info-light-8);
+  border-left: 4px solid var(--el-color-info);
+  border-radius: 0 16px 16px 0;
+  padding: 22px 26px;
+  position: relative;
 }
 
 .desc {
   margin: 0;
   color: var(--el-color-primary-dark-2);
-  line-height: 1.8;
+  line-height: 1.9;
   font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 
+/* Follow 按钮 */
+.followbut {
+  margin-left: auto;
+  border-radius: 12px;
+  padding: 10px 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: 13px;
+  border: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Follow人数 */
+.follow-count {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  min-width: 28px;
+  text-align: center;
+}
+
+/* 发帖区域 */
+.publish {
+  max-width: 1100px;
+  margin: 28px auto 0;
+  padding: 28px 32px;
+  background: #fff;
+  border-radius: 24px;
+  border: 1px solid var(--el-color-primary-light-7);
+  box-shadow:
+    0 4px 12px rgba(107, 140, 168, 0.06),
+    0 12px 32px rgba(107, 140, 168, 0.08);
+}
+
+.publish :deep(.el-button) {
+  border-radius: 20px;
+  padding: 10px 32px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  border: none;
+  color: #fff;
+  background: var(--el-color-primary);
+  box-shadow: 0 4px 14px rgba(107, 140, 168, 0.3);
+  transition: all 0.3s ease;
+}
+
+.publish :deep(.el-button:hover) {
+  box-shadow: 0 6px 20px rgba(107, 140, 168, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 帖子列表 */
 .posts {
   display: flex;
   flex-direction: column;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 28px 0 0;
   gap: 20px;
-}
-.publish {
-  padding-top: 20px;
 }
 </style>

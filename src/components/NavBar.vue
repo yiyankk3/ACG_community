@@ -36,10 +36,13 @@ const LogOut = () => {
 </script>
 
 <style scoped>
+/* 导航栏 */
 .nav {
   align-items: center;
   position: relative;
 }
+
+/* 退出登录 */
 .out {
   position: absolute;
   right: 30px;

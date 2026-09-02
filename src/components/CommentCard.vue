@@ -2,8 +2,10 @@
   <div class="comment">
     <h2 class="author">{{ comment.author }}</h2>
     <p class="content">{{ comment.content }}</p>
-    <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
-    <p class="likes">{{ likeCount }}</p>
+    <div class="like-box">
+      <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
+      <p class="likes">{{ likeCount }}</p>
+    </div>
   </div>
 </template>
 
@@ -30,21 +32,28 @@ const {
 
 <style scoped>
 .comment {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-bottom: 1px solid var(--el-color-primary-light-5);
   position: relative;
   padding: 0px 10px 20px;
+  margin-bottom: 10px;
 }
+
 .author {
-  padding: 5px;
-  max-width: 30%;
-  font-size: small;
+  align-self: flex-start;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 3px 12px;
   color: #fff;
-  background: var(--el-color-primary);
   border-radius: 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  background: var(--el-color-primary-light-3);
+}
+.content {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
 }
 </style>

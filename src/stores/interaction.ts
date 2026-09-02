@@ -11,6 +11,7 @@ export const useInteractionStore = defineStore('interaction', () => {
   const likePostId = ref<number[]>() //当前用户点赞过的帖子id
   const likeCommentId = ref<string[]>() //当前用户点赞过的“帖子-评论id”
   const followId = ref<number[]>() //当前用户关注的作品
+  const spotId = ref<number[]>() //当前用户收藏的地点
 
   // 加载当前用户相关数据
   const loadAll = () => {
@@ -18,6 +19,7 @@ export const useInteractionStore = defineStore('interaction', () => {
     likePostId.value = JSON.parse(localStorage.getItem(`likePostId_${name}`) || '[]')
     likeCommentId.value = JSON.parse(localStorage.getItem(`likeCommentId_${name}`) || '[]')
     followId.value = JSON.parse(localStorage.getItem(`followId_${name}`) || '[]')
+    spotId.value = JSON.parse(localStorage.getItem(`spotId_${name}`) || '[]')
   }
 
   // 相关数据状况写入localStorage
@@ -26,6 +28,7 @@ export const useInteractionStore = defineStore('interaction', () => {
     localStorage.setItem(`likePostId_${name}`, JSON.stringify(likePostId.value))
     localStorage.setItem(`likeCommentId_${name}`, JSON.stringify(likeCommentId.value))
     localStorage.setItem(`followId_${name}`, JSON.stringify(followId.value))
+    localStorage.setItem(`spotId_${name}`, JSON.stringify(spotId.value))
   }
 
   // 帖子用户是否点赞过
@@ -63,7 +66,7 @@ export const useInteractionStore = defineStore('interaction', () => {
     if (!followId.value) return false
     return followId.value.includes(aid)
   }
-  // 切换用户收藏状态：收藏/取消收藏
+  // 切换用户关注状态：关注/取消关注
   const toggleFollow = (aid: number) => {
     if (!followId.value) return
     const i = followId.value.indexOf(aid)
@@ -71,8 +74,23 @@ export const useInteractionStore = defineStore('interaction', () => {
     // 更新状态
     saveAll()
   }
+
+  //用户是否收藏地址
+  const isCollected = (sid: number): boolean => {
+    if (!spotId.value) return false
+    return spotId.value.includes(sid)
+  }
+  //切换用户收藏状态
+  const toggleCollect = (sid: number) => {
+    if (!spotId.value) return
+    const i = spotId.value.indexOf(sid)
+    i > -1 ? spotId.value.splice(i, 1) : spotId.value.push(sid)
+    saveAll()
+  }
+
   return {
     followId,
+    spotId,
     loadAll,
     isPostLiked,
     togglePostLike,
@@ -80,5 +98,7 @@ export const useInteractionStore = defineStore('interaction', () => {
     toggleCommentLike,
     isFollowed,
     toggleFollow,
+    isCollected,
+    toggleCollect,
   }
 })

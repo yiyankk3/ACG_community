@@ -29,7 +29,7 @@ export interface Anime {
 export interface Spot {
   id: number
   name: string
-  animeId: string
+  animeId: number
   desc: string
   image: string
   collected: number

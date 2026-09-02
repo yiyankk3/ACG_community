@@ -4,7 +4,7 @@
     <img :src="anime.cover" class="cover" :alt="anime.title" />
     <h3 class="title">{{ anime.title }}</h3>
     <div class="tags">
-      <el-tag v-for="tag of anime.tags" :key="tag" size="small">#{{ tag }}</el-tag>
+      <el-tag class="tags" v-for="tag of anime.tags" :key="tag" size="small">#{{ tag }}</el-tag>
     </div>
   </div>
 </template>
@@ -45,7 +45,7 @@ const GetDetail = () => {
 .title {
   font-size: 16px;
 }
-.tag {
+.tags {
   display: flex;
   flex-wrap: wrap; /*行满换行*/
   gap: 6px;

@@ -61,6 +61,7 @@ const TargetAnimeList = computed(() => {
 </script>
 
 <style scoped>
+/* AnimeCard显示 */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /*自动计算列数*/
@@ -68,14 +69,11 @@ const TargetAnimeList = computed(() => {
   padding: 20px;
 }
 
+/* tag区域 */
 .tags {
   display: flex;
   flex-wrap: wrap;
   padding: 10px;
   gap: 10px;
-}
-
-.empty {
-  color: #999;
 }
 </style>

@@ -1,26 +1,26 @@
 [
   {
     "id": 1,
-    "name": "轻音少女 樱丘高中原型",
+    "name": "樱丘高中原型 豊郷小学校旧校舎群",
     "animeId": 1,
     "desc": "豊郷小学校旧校舎群",
-    "image": "/imgs/spot1.png",
+    "image": "/imgs/spot/spot1.png",
     "collected": 1564
   },
   {
     "id": 2,
-    "name": "去家庭餐厅吧 狂聪烤肉店",
+    "name": "狂聪烤肉店 幻の石垣牛焼肉弘城蒲田",
     "animeId": 2,
-    "desc": "幻の石垣牛 焼肉 弘城 蒲田",
-    "image": "/imgs/spot2.png",
+    "desc": "聪实狂吃了1kg米饭的地方...想去同款座位需要额外付似乎是200-400日元的费用，除了包间内外的原画和t，也请前往去3楼的一个楼梯看看，漫画完全一比一复刻",
+    "image": "/imgs/spot/spot2.png",
     "collected": 864
   },
   {
     "id": 3,
-    "name": "去家庭餐厅吧 狂儿芭菲店",
+    "name": "狂儿芭菲店 喫茶 チェリー",
     "animeId": 2,
-    "desc": "喫茶 チェリー",
-    "image": "/imgs/spot3.png",
+    "desc": "某次杂志封面狂儿去吃的芭菲，本体不好吃，一股植物奶油味，似乎同款芭菲只有下午有，没记错价格的话套餐似乎是1800日元",
+    "image": "/imgs/spot/spot3.png",
     "collected": 958
   }
 ]

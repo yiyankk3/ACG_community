@@ -4,7 +4,7 @@
     <h2 class="title">{{ post.title }}</h2>
     <p class="content">{{ post.content }}</p>
     <div class="like-box">
-      <img :src="isLiked ? good : ungood" @click.stop="SwitchGood" class="good" />
+      <img v-lazy="isLiked ? good : ungood" @click.stop="SwitchGood" class="good" />
       <span class="likes">{{ likeCount }}</span>
     </div>
   </div>

@@ -12,6 +12,10 @@
         :key="tag"
         @click="SelectTag(tag)"
         :type="TargetTag === tag ? 'info' : 'primary'"
+        :style="{
+          color:
+            TargetTag === tag ? 'var(--el-color-info-dark-2)' : 'var(--el-color-primary-dark-2)',
+        }"
       >
         #{{ tag }}
       </el-tag>

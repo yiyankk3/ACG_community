@@ -3,7 +3,7 @@
     <h2 class="author">{{ comment.author }}</h2>
     <p class="content">{{ comment.content }}</p>
     <div class="like-box">
-      <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
+      <img v-lazy="isLiked ? good : ungood" @click="SwitchGood" class="good" />
       <p class="likes">{{ likeCount }}</p>
     </div>
   </div>

@@ -6,7 +6,7 @@
     <div v-if="anime" class="detail">
       <!-- 图片 -->
       <div class="coverwrap">
-        <img :src="anime.cover" class="cover" :alt="anime.title" />
+        <img v-lazy="anime.cover" class="cover" :alt="anime.title" />
       </div>
 
       <!-- 信息 -->

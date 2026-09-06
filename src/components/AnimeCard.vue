@@ -1,10 +1,10 @@
 <!-- 作品卡片：封面 + 标题 + 标签 -->
 <template>
   <div class="card" @click="GetDetail">
-    <img v-lazy="anime.cover" class="cover" :alt="anime.title" />
+    <img :src="anime.cover" fetchpriority="high" class="cover" :alt="anime.title" />
     <h3 class="title">{{ anime.title }}</h3>
     <div class="tags">
-      <el-tag class="tags" v-for="tag of anime.tags" :key="tag" size="small">#{{ tag }}</el-tag>
+      <el-tag class="tag" v-for="tag of anime.tags" :key="tag" size="small">#{{ tag }}</el-tag>
     </div>
   </div>
 </template>
@@ -55,5 +55,8 @@ const GetDetail = () => {
   display: flex;
   flex-wrap: wrap; /*行满换行*/
   gap: 6px;
+}
+.tag {
+  color: var(--el-color-primary-dark-2);
 }
 </style>

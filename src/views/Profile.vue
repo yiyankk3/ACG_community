@@ -40,6 +40,7 @@ const targetSpot = computed(() => {
 </script>
 
 <style scoped>
+/* 提示信息 */
 .followInfo,
 .collectInfo {
   display: inline-block;
@@ -51,12 +52,16 @@ const targetSpot = computed(() => {
   background: var(--el-color-primary-light-3);
   margin: 0%;
 }
+
+/* 关注作品区 */
 .myFollow {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /*自动计算列数*/
   gap: 10px;
   padding: 20px;
 }
+
+/* 收藏地址区域、 */
 .myCollect {
   display: flex;
   flex-direction: column;

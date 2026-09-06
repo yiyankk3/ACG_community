@@ -31,6 +31,7 @@ const {
 </script>
 
 <style scoped>
+/* 评论卡片 */
 .comment {
   position: relative;
   display: flex;
@@ -41,6 +42,7 @@ const {
   margin-bottom: 10px;
 }
 
+/* 作者 */
 .author {
   align-self: flex-start;
   font-size: 15px;
@@ -50,6 +52,8 @@ const {
   border-radius: 8px;
   background: var(--el-color-primary-light-3);
 }
+
+/* 内容 */
 .content {
   margin: 0;
   font-size: 14px;

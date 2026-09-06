@@ -39,8 +39,8 @@
     </div>
 
     <!-- 发帖 -->
-    <div class="publish">
-      <el-form :model="form" ref="formRef" :rules="rules" v-if="userStore.username">
+    <div class="publish" v-if="userStore.username">
+      <el-form :model="form" ref="formRef" :rules="rules">
         <el-form-item prop="title" class="title">
           <el-input v-model="form.title" placeholder="标题" />
         </el-form-item>

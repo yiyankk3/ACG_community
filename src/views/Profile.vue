@@ -25,7 +25,8 @@ import { computed } from 'vue'
 import AnimeCard from '@/components/AnimeCard.vue'
 import AnimeList from '@/mock/anime.json'
 import SpotCard from '@/components/SpotCard.vue'
-import SpotList from '@/mock/spots.json'
+// import SpotList from '@/mock/spots.json'
+import { SpotList } from '@/mock/spot'
 
 const interactionStore = useInteractionStore()
 

@@ -1,10 +1,10 @@
 <template>
-  <div class="card" @click="GetDetail">
+  <div class="card" @click="getDetail">
     <p class="author">{{ post.author }}</p>
     <h2 class="title">{{ post.title }}</h2>
     <p class="content">{{ post.content }}</p>
     <div class="like-box">
-      <img :src="isLiked ? good : ungood" @click.stop="SwitchGood" class="good" />
+      <img :src="isLiked ? good : ungood" @click.stop="switchGood" class="good" />
       <span class="likes">{{ likeCount }}</span>
     </div>
   </div>
@@ -22,7 +22,7 @@ const router = useRouter()
 const interactionStore = useInteractionStore()
 const props = defineProps<{ post: Post }>()
 
-const GetDetail = () => {
+const getDetail = () => {
   router.push(`/post/${props.post.id}`)
 }
 
@@ -30,7 +30,7 @@ const GetDetail = () => {
 const {
   isActive: isLiked,
   count: likeCount,
-  toggle: SwitchGood,
+  toggle: switchGood,
 } = useToggle(props.post.id, props.post.likes, {
   isActive: interactionStore.isPostLiked,
   toggle: interactionStore.togglePostLike,
@@ -64,8 +64,6 @@ const {
   background: var(--el-color-primary-light-9);
   border-radius: 8px;
   color: var(--el-color-primary-dark-2);
-  font-size: small;
-  font-weight: 500;
 }
 
 /* 标题 */

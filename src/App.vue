@@ -2,12 +2,12 @@
   <NavBar></NavBar>
 </template>
 
-<script setup>
-import NavBar from './components/NavBar.vue'
+<script setup lang="ts">
+import NavBar from '@/components/NavBar.vue'
 import { onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useInteractionStore } from '@/stores/interaction.ts'
-import { usePostStore } from './stores/post.ts'
+import { usePostStore } from '@/stores/post.ts'
 
 const userStore = useUserStore()
 const interactionStore = useInteractionStore()

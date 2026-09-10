@@ -1,6 +1,6 @@
 <!-- 作品卡片：封面 + 标题 + 标签 -->
 <template>
-  <div class="card" @click="GetDetail">
+  <div class="card" @click="getDetail">
     <img :src="anime.cover" fetchpriority="high" class="cover" :alt="anime.title" />
     <h3 class="title">{{ anime.title }}</h3>
     <div class="tags">
@@ -16,7 +16,7 @@ import type { Anime } from '@/types/index'
 const router = useRouter()
 const props = defineProps<{ anime: Anime }>() // 类型声明
 
-const GetDetail = () => {
+const getDetail = () => {
   router.push(`/anime/${props.anime.id}`)
 }
 </script>

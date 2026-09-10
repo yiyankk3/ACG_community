@@ -39,7 +39,7 @@
     </div>
 
     <!-- 发帖 -->
-    <div class="publish" v-if="userStore.username">
+    <div class="publish" v-if="userStore.token">
       <el-form :model="form" ref="formRef" :rules="rules">
         <el-form-item prop="title" class="title">
           <el-input v-model="form.title" placeholder="标题" />
@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { computed, reactive, ref } from 'vue'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
@@ -72,12 +72,15 @@ import AnimeList from '@/mock/anime.json'
 import PostList from '@/mock/posts.json'
 import PostCard from '@/components/PostCard.vue'
 
-const postList = reactive(PostList)
-
 // 获取作品id和对象
 const route = useRoute()
+const router = useRouter()
 const animeId = Number(route.params.id)
-const anime = reactive(AnimeList.find((a) => a.id === animeId)!)
+const anime = AnimeList.find((a) => a.id === animeId)
+if (!anime) {
+  router.replace({ name: 'notFound' })
+}
+
 const userStore = useUserStore()
 const postStore = usePostStore()
 
@@ -120,13 +123,13 @@ const submitPublish = async () => {
   form.content = ''
 }
 
-// 帖子点赞+持久化
+// 关注点赞+持久化
 const interactionStore = useInteractionStore()
 const {
   isActive: isFollowed,
   count: followCount,
   toggle: switchFollow,
-} = useToggle(animeId, anime.followCount, {
+} = useToggle(animeId, anime?.followCount ?? 0, {
   isActive: interactionStore.isFollowed,
   toggle: interactionStore.toggleFollow,
 })

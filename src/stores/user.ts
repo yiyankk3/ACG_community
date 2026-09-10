@@ -7,14 +7,14 @@ export const useUserStore = defineStore('user', () => {
   const username = ref(localStorage.getItem('username') || '')
 
   // action
-  const SetToken = (t: string, name: string) => {
+  const setToken = (t: string, name: string) => {
     token.value = t
     username.value = name
     localStorage.setItem('token', t)
     localStorage.setItem('username', name)
   }
 
-  const RemoveToken = () => {
+  const removeToken = () => {
     token.value = ''
     username.value = ''
     localStorage.removeItem('token')
@@ -23,5 +23,5 @@ export const useUserStore = defineStore('user', () => {
 
   // getter：无
 
-  return { token, username, SetToken, RemoveToken }
+  return { token, username, setToken, removeToken }
 })

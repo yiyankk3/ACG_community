@@ -1,7 +1,7 @@
 import type { Directive } from 'vue'
 
 // Directuve：自定义指令
-// 泛型<只能用在img元素上，v-lazy=必须为字符串
+// 泛型<HTMLImageElement,string>:只能用在img元素上，v-lazy的值必须为字符串
 export const lazy: Directive<HTMLImageElement, string> = {
   // mounted生命周期时DOM已经插入文档
   mounted(el, binding) {

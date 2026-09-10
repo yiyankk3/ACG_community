@@ -1,7 +1,7 @@
 <template>
   <div class="card">
     <div class="cover">
-      <img class="imge" v-lazy="spot.image" />
+      <img class="image" v-lazy="spot.image" />
     </div>
     <div class="info">
       <h3 class="aname">{{ animeName }}</h3>
@@ -64,13 +64,13 @@ const {
 }
 
 /* 封面 */
-.imge {
+.image {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.3s ease;
 }
-.imge:hover {
+.image:hover {
   transform: scale(1.05);
 }
 

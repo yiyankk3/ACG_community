@@ -2,19 +2,19 @@
 <template>
   <div class="page">
     <!-- 搜索框 -->
-    <el-input class="search" v-model="SearchInput" placeholder="输入作品名" clearable />
+    <el-input class="search" v-model="searchInput" placeholder="输入作品名" clearable />
 
     <!-- 标签栏 -->
     <div class="tags">
       <el-tag
         class="tagitem"
-        v-for="tag of TagList"
+        v-for="tag of tagList"
         :key="tag"
-        @click="SelectTag(tag)"
-        :type="TargetTag === tag ? 'info' : 'primary'"
+        @click="selectTag(tag)"
+        :type="targetTag === tag ? 'info' : 'primary'"
         :style="{
           color:
-            TargetTag === tag ? 'var(--el-color-info-dark-2)' : 'var(--el-color-primary-dark-2)',
+            targetTag === tag ? 'var(--el-color-info-dark-2)' : 'var(--el-color-primary-dark-2)',
         }"
       >
         #{{ tag }}
@@ -23,9 +23,9 @@
 
     <!-- 作品列表 -->
     <div class="grid">
-      <a v-if="TargetAnimeList.length === 0" class="empty">没有目标内容</a>
+      <a v-if="targetAnimeList.length === 0" class="empty">没有目标内容</a>
       <!-- 父传子props -->
-      <AnimeCard v-else v-for="anime of TargetAnimeList" :key="anime.id" :anime="anime" />
+      <AnimeCard v-else v-for="anime of targetAnimeList" :key="anime.id" :anime="anime" />
     </div>
   </div>
 </template>
@@ -36,29 +36,29 @@ import AnimeList from '@/mock/anime.json'
 import { ref, computed } from 'vue'
 
 // 去重后的所有tag
-const TagList = ['全部', ...new Set(AnimeList.flatMap((a) => a.tags))]
+const tagList = ['全部', ...new Set(AnimeList.flatMap((a) => a.tags))]
 
 // 被选中的tag
-const TargetTag = ref('全部')
+const targetTag = ref('全部')
 
 // 搜索内容
-const SearchInput = ref('')
+const searchInput = ref('')
 
-const SelectTag = (tag: string) => {
-  TargetTag.value = tag
+const selectTag = (tag: string) => {
+  targetTag.value = tag
 }
 
 // 过滤tag筛选/搜索结果
-const TargetAnimeList = computed(() => {
+const targetAnimeList = computed(() => {
   let list = AnimeList
 
   // 1.tag筛选
-  if (TargetTag.value && TargetTag.value !== '全部') {
-    list = AnimeList.filter((a) => a.tags.includes(TargetTag.value)) //选中tag，过滤目标数据
+  if (targetTag.value && targetTag.value !== '全部') {
+    list = AnimeList.filter((a) => a.tags.includes(targetTag.value)) //选中tag，过滤目标数据
   }
   // 2.搜索筛选
-  if (SearchInput.value) {
-    list = AnimeList.filter((a) => a.title.includes(SearchInput.value))
+  if (searchInput.value) {
+    list = list.filter((a) => a.title.includes(searchInput.value))
   }
   return list
 })

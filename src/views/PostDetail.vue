@@ -7,13 +7,12 @@
         <p class="title">{{ post.title }}</p>
         <p class="content">{{ post.content }}</p>
         <div class="like-box">
-          <img v-lazy="isLiked ? good : ungood" @click="SwitchGood" class="good" />
+          <img :src="isLiked ? good : ungood" @click="switchGood" class="good" />
           <span class="likes">{{ likeCount }}</span>
         </div>
       </div>
-
       <div class="input">
-        <el-form :model="form" :rules="rules" ref="FormRef" v-if="userStore.username">
+        <el-form :model="form" :rules="rules" ref="formRef" v-if="userStore.token">
           <el-form-item prop="content">
             <el-input
               v-model="form.content"
@@ -33,6 +32,7 @@
         :pid="post.id"
       />
     </div>
+    <p v-else class="empty">帖子不存在</p>
   </div>
 </template>
 
@@ -54,27 +54,27 @@ const userStore = useUserStore()
 const postStore = usePostStore()
 
 const postId = Number(route.params.id)
-const post = reactive([...PostList, ...postStore.userPost].find((a) => a.id === postId)!)
+const post = computed(() => [...PostList, ...postStore.userPost].find((a) => a.id === postId)!)
 
 // 帖子点赞+持久化
 const interactionStore = useInteractionStore()
 const {
   isActive: isLiked,
   count: likeCount,
-  toggle: SwitchGood,
-} = useToggle(postId, post.likes, {
+  toggle: switchGood,
+} = useToggle(postId, post.value?.likes ?? 0, {
   isActive: interactionStore.isPostLiked,
   toggle: interactionStore.togglePostLike,
 })
 
 // 评论(持久化）
 const allComment = computed(() => [
-  ...post.comments, // mock 原始评论在前
+  ...(post.value?.comments ?? []), // mock 原始评论在前
   ...(postStore.userComment[postId] || []), // 用户新增评论在后
 ])
 
 // 表单引用
-const FormRef = ref<FormInstance>()
+const formRef = ref<FormInstance>()
 // 响应式表单数据
 const form = reactive({ content: '' })
 // 校验规则
@@ -85,8 +85,8 @@ const rules: FormRules = {
   content: { required: true, message: '请输入内容', trigger: 'blur' },
 }
 const submitComment = async () => {
-  if (!FormRef.value) return // 表单实例是否挂载
-  await FormRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
+  if (!formRef.value) return // 表单实例是否挂载
+  await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
   postStore.addComment(postId, {
     id: Date.now(),
     author: userStore.username,

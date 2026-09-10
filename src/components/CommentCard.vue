@@ -3,7 +3,7 @@
     <h2 class="author">{{ comment.author }}</h2>
     <p class="content">{{ comment.content }}</p>
     <div class="like-box">
-      <img :src="isLiked ? good : ungood" @click="SwitchGood" class="good" />
+      <img :src="isLiked ? good : ungood" @click="switchGood" class="good" />
       <p class="likes">{{ likeCount }}</p>
     </div>
   </div>
@@ -23,7 +23,7 @@ const key = `${props.pid}_${props.comment.id}`
 const {
   isActive: isLiked,
   count: likeCount,
-  toggle: SwitchGood,
+  toggle: switchGood,
 } = useToggle(key, props.comment.likes, {
   isActive: interactionStore.isCommentLiked,
   toggle: interactionStore.toggleCommentLike,
@@ -37,7 +37,6 @@ const {
   display: flex;
   flex-direction: column;
   border-bottom: 1px solid var(--el-color-primary-light-5);
-  position: relative;
   padding: 0px 10px 20px;
   margin-bottom: 10px;
 }

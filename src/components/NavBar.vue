@@ -6,7 +6,7 @@
       <el-menu-item index="/spot">圣地巡礼</el-menu-item>
       <el-menu-item v-if="!userStore.token" index="/login">登录</el-menu-item>
       <el-menu-item v-else index="/profile">{{ userStore.username }}</el-menu-item>
-      <el-button v-if="userStore.username" class="out" type="primary" @click="LogOut"
+      <el-button v-if="userStore.token" class="out" type="primary" @click="logOut"
         >退出登录</el-button
       >
     </el-menu>
@@ -27,8 +27,8 @@ const interactionStore = useInteractionStore()
 const postStore = usePostStore()
 const router = useRouter()
 
-const LogOut = () => {
-  userStore.RemoveToken()
+const logOut = () => {
+  userStore.removeToken()
   interactionStore.loadAll() //加载当前用户点赞状态
   postStore.loadAll() //加载当前用户发帖和评论状态
   router.push('/')

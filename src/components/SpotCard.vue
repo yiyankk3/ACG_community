@@ -1,14 +1,14 @@
 <template>
   <div class="card">
     <div class="cover">
-      <img class="image" v-lazy="spot.image" />
+      <img class="image" v-lazy="spot.image" :alt="spot.name" />
     </div>
     <div class="info">
       <h3 class="aname">{{ animeName }}</h3>
       <h2 class="name">{{ spot.name }}</h2>
       <p class="desc">{{ spot.desc }}</p>
       <div class="like-box">
-        <img class="good" :src="isCollected ? star : unstar" @click="switchGood" />
+        <img class="good" :src="isCollected ? star : unstar" @click="switchGood" alt="收藏" />
         <span class="likes">{{ collectCount }}</span>
       </div>
     </div>

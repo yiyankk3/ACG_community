@@ -3,7 +3,7 @@
     <h2 class="author">{{ comment.author }}</h2>
     <p class="content">{{ comment.content }}</p>
     <div class="like-box">
-      <img :src="isLiked ? good : ungood" @click="switchGood" class="good" />
+      <img :src="isLiked ? good : ungood" @click="switchGood" class="good" alt="点赞" />
       <p class="likes">{{ likeCount }}</p>
     </div>
   </div>

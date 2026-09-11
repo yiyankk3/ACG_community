@@ -7,7 +7,7 @@
         <p class="title">{{ post.title }}</p>
         <p class="content">{{ post.content }}</p>
         <div class="like-box">
-          <img :src="isLiked ? good : ungood" @click="switchGood" class="good" />
+          <img :src="isLiked ? good : ungood" @click="switchGood" class="good" alt="点赞" />
           <span class="likes">{{ likeCount }}</span>
         </div>
       </div>

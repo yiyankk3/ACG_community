@@ -115,7 +115,7 @@ const submitPublish = async () => {
     title: form.title,
     content: form.content,
     animeId: animeId,
-    author: userStore.username,
+    userId: userStore.currentId!,
     likes: 0,
     comments: [],
   })

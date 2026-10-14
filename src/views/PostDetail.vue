@@ -3,7 +3,7 @@
   <div class="page">
     <div v-if="post" class="info">
       <div class="base">
-        <h2 class="author">{{ post.author }}</h2>
+        <h2 class="author">{{ userStore.userById(post.userId)?.nickname ?? '未知用户' }}</h2>
         <p class="title">{{ post.title }}</p>
         <p class="content">{{ post.content }}</p>
         <div class="like-box">
@@ -89,7 +89,7 @@ const submitComment = async () => {
   await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
   postStore.addComment(postId, {
     id: Date.now(),
-    author: userStore.username,
+    userId: userStore.currentId!,
     content: form.content,
     likes: 0,
   })

@@ -1,10 +1,10 @@
 <template>
   <div class="card" @click="getDetail">
-    <p class="author">{{ post.author }}</p>
+    <p class="author">{{ userStore.userById(post.userId)?.nickname ?? '未知用户' }}</p>
     <h2 class="title">{{ post.title }}</h2>
     <p class="content">{{ post.content }}</p>
     <div class="like-box">
-      <img :src="isLiked ? good : ungood" @click.stop="switchGood" class="good" alt="收藏" />
+      <img :src="isLiked ? good : ungood" @click.stop="switchGood" class="good" alt="点赞" />
       <span class="likes">{{ likeCount }}</span>
     </div>
   </div>
@@ -14,12 +14,14 @@
 import { useRouter } from 'vue-router'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
+import { useUserStore } from '@/stores/user'
 import type { Post } from '@/types/index'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 
 const router = useRouter()
 const interactionStore = useInteractionStore()
+const userStore = useUserStore()
 const props = defineProps<{ post: Post }>()
 
 const getDetail = () => {

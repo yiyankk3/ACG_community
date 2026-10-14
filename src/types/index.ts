@@ -1,6 +1,15 @@
+export interface User {
+  id: number
+  username: string
+  nickname: string
+  avatar: string | null
+  signature: string
+  created_at: string
+}
+
 export interface Comment {
   id: number
-  author: string
+  userId: number
   content: string
   likes: number
 }
@@ -10,7 +19,7 @@ export interface Post {
   title: string
   content: string
   animeId: number
-  author: string
+  userId: number
   likes: number
   comments: Comment[]
 }

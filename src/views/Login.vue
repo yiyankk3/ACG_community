@@ -13,6 +13,11 @@
         </el-form-item>
 
         <el-button type="primary" @click="loginIn">登录</el-button>
+
+        <div class="register">
+          <span class="info">没有账号？</span>
+          <router-link to="/register" class="toRegister">前往注册</router-link>
+        </div>
       </el-form>
     </div>
   </div>
@@ -72,3 +77,18 @@ const loginIn = async () => {
   }
 }
 </script>
+
+<style scoped>
+.register {
+  display: block;
+  margin-top: 10px;
+  text-decoration: none;
+  size: 13px;
+}
+.info {
+  color: var(--el-text-color-secondary);
+}
+.toRegister {
+  color: var(--el-color-primary);
+}
+</style>

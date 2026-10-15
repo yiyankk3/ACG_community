@@ -37,6 +37,11 @@ const routes = [
     name: 'notFound',
     component: () => import('../views/NotFound.vue'),
   },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/Register.vue'),
+  },
 ]
 
 const router = createRouter({

@@ -26,6 +26,8 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useInteractionStore } from '@/stores/interaction'
 import { usePostStore } from '@/stores/post'
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
 
 const userStore = useUserStore()
 const interactionStore = useInteractionStore()
@@ -49,19 +51,24 @@ const rules: FormRules = {
     // trigger:'blur' blur（失焦）时触发校验
     { required: true, message: '请输入账号', trigger: 'blur' },
   ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 8, message: '密码至少为8位', trigger: 'blur' },
-  ],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 }
 
 const loginIn = async () => {
   if (!formRef.value) return // 表单实例是否挂载
   await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
-  const token = 'mock-token-' + Date.now() // 假的token
-  userStore.setToken(token, form.username)
-  interactionStore.loadAll() //加载当前用户点赞状态
-  postStore.loadAll() //加载帖子和评论状态
-  router.push('/')
+  try {
+    const { data } = await axios.post('http://localhost:3000/auth/login', {
+      username: form.username,
+      password: form.password,
+    })
+    userStore.setLogin(data.token, data.user)
+    interactionStore.loadAll()
+    postStore.loadAll()
+    ElMessage.success('登陆成功')
+    router.push('/')
+  } catch {
+    ElMessage.error('账户或密码错误')
+  }
 }
 </script>

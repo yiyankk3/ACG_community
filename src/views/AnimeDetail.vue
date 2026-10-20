@@ -69,7 +69,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { usePostStore } from '@/stores/post'
 
 import AnimeList from '@/mock/anime.json'
-import PostList from '@/mock/posts.json'
 import PostCard from '@/components/PostCard.vue'
 
 // 获取作品id和对象

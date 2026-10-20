@@ -41,7 +41,7 @@ import { useRoute } from 'vue-router'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
 import { usePostStore } from '@/stores/post'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import PostList from '@/mock/posts.json'
 import good from '@/icon/good.png'
@@ -54,6 +54,13 @@ const postStore = usePostStore()
 const postId = Number(route.params.id)
 const post = computed(() => postStore.currentPost)
 const allcomment = computed(() => post.value?.comments ?? [])
+
+onMounted(async()=>{
+  postStore.currentPost=null  // 防止残留上个帖子的数据
+  try{
+    await postStore.fetchPostDetail(postId)
+  }catch{}
+})
 
 // 帖子点赞+持久化
 const interactionStore = useInteractionStore()

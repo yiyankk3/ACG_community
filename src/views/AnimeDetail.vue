@@ -53,8 +53,8 @@
 
     <!-- 讨论贴 -->
     <div class="posts">
-      <a v-if="!targetPost.length" class="empty">没有相关帖子</a>
-      <PostCard v-else v-for="post of targetPost" :key="post.id" :post="post" />
+      <a v-if="!postStore.postList.length" class="empty">没有相关帖子</a>
+      <PostCard v-else v-for="post of postStore.postList" :key="post.id" :post="post" />
     </div>
   </div>
 </template>
@@ -84,9 +84,6 @@ if (!anime) {
 const userStore = useUserStore()
 const postStore = usePostStore()
 
-const allPost = computed(() => [...postStore.userPost, ...PostList])
-const targetPost = computed(() => allPost.value.filter((a) => a.animeId === animeId))
-
 // 发帖（持久化）
 // 表单实例引用
 const formRef = ref<FormInstance>()
@@ -110,14 +107,10 @@ const submitPublish = async () => {
   if (!formRef.value) return
   // 整体校验是否通过
   await formRef.value.validate()
-  postStore.addPost({
-    id: Date.now(),
+  await postStore.createPost({
     title: form.title,
     content: form.content,
-    animeId: animeId,
-    userId: userStore.currentId!,
-    likes: 0,
-    comments: [],
+    animeId,
   })
   form.title = ''
   form.content = ''

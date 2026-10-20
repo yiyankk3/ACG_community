@@ -25,10 +25,10 @@ request.interceptors.request.use(
 // 响应拦截器：统一解包+处理错误
 request.interceptors.response.use(
   // 响应拦截器收到response（响应对象，包含status、data、headers等）
-  (response) => response.data, // 返回的是一个对象，response.data.data是最内层数据
+  (response) => response.data, // 拦截器返回的是一个数据本身
   (error) => {
-    // 401：过期了，清除token+跳登陆页
-    if (error.response?.status === 401) {
+    // 401：过期了，清除token+跳登陆页 且 这个请求不是发往/auth/*的接口（即注册或登录）
+    if (error.response?.status === 401 && !error.response?.url?.includes('/auth')) {
       localStorage.removeItem('token')
       window.location.href = '/login'
     }

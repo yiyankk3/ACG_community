@@ -1,6 +1,6 @@
 <template>
   <div class="card" @click="getDetail">
-    <p class="author">{{ userStore.userById(post.userId)?.nickname ?? '未知用户' }}</p>
+    <p class="author">{{ post.user.nickname }}</p>
     <h2 class="title">{{ post.title }}</h2>
     <p class="content">{{ post.content }}</p>
     <div class="like-box">

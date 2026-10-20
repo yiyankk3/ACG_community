@@ -21,7 +21,9 @@ export interface Post {
   animeId: number
   userId: number
   likes: number
-  comments: Comment[]
+  postTime: string
+  user: User
+  comments?: Comment[]
 }
 
 export interface Anime {

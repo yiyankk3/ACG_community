@@ -30,14 +30,12 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useInteractionStore } from '@/stores/interaction'
-import { usePostStore } from '@/stores/post'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
 const userStore = useUserStore()
 const interactionStore = useInteractionStore()
 const router = useRouter()
-const postStore = usePostStore()
 
 // 表单引用
 const formRef = ref<FormInstance>()
@@ -69,7 +67,6 @@ const loginIn = async () => {
     })
     userStore.setLogin(data.token, data.user)
     interactionStore.loadAll()
-    postStore.loadAll()
     ElMessage.success('登陆成功')
     router.push('/')
   } catch {

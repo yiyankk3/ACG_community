@@ -2,28 +2,36 @@ import { defineStore } from 'pinia'
 import { useUserStore } from './user'
 import { ref } from 'vue'
 import type { Post, Comment } from '@/types/index'
+import request from '@/utils/request'
 
 export const usePostStore = defineStore('post', () => {
   const userStore = useUserStore()
-  //  用户发布的帖子
-  const userPost = ref<Post[]>([])
+  // 存anime下帖子
+  const postList = ref<Post[]>([])
+  // 存帖子详情
+  const currentPost = ref<Post | null>(null)
   // 用户发布的评论{postId:comment[]}：字典
   const userComment = ref<Record<number, Comment[]>>({})
 
-  const loadAll = () => {
-    const name = userStore.username
-    userPost.value = JSON.parse(localStorage.getItem(`userPost_${name}`) || '[]')
-    userComment.value = JSON.parse(localStorage.getItem(`userComment_${name}`) || '{}')
-  }
-  const addPost = (post: Post) => {
-    userPost.value.unshift(post)
-    localStorage.setItem(`userPost_${userStore.username}`, JSON.stringify(userPost.value))
-  }
-  const addComment = (pid: number, comment: Comment) => {
-    if (!userComment.value[pid]) userComment.value[pid] = []
-    userComment.value[pid].push(comment)
-    localStorage.setItem(`userComment_${userStore.username}`, JSON.stringify(userComment.value))
+  // 获取当前animeId对应模块的帖子
+  const fetchPosts = async (animeId: number) => {
+    // never:无需值，get<T = any, R = AxiosResponse<T>>(url) T是相应data的类型，R是方法return的类型
+    // axios默认是返回Promise<AxiosResponse<T>>
+    // 但request中实际返回了response.data，所以需要显式指定类型R
+    postList.value = await request.get<never, Post[]>(`/post/anime/${animeId}`)
   }
 
-  return { userPost, userComment, loadAll, addPost, addComment }
+  // 获取帖子详情
+  const fetchPostDetail = async (id: number) => {
+    currentPost.value = await request.get<never, Post>(`/post/${id}`)
+  }
+
+  // 发帖
+  const createPost = async (payload: { animeId: number; title: string; content: string }) => {
+    const post = await request.post<never, Post>('post', payload)
+    postList.value.unshift(post)
+    return post
+  }
+
+  return { postList, currentPost, fetchPosts, fetchPostDetail, createPost }
 })

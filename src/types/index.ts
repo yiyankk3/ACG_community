@@ -10,8 +10,11 @@ export interface User {
 export interface Comment {
   id: number
   userId: number
+  postId: number
   content: string
   likes: number
+  commentTime: string
+  user: User
 }
 
 export interface Post {

@@ -1,6 +1,6 @@
 <template>
   <div class="comment">
-    <h2 class="author">{{ userStore.userById(comment.userId)?.nickname ?? '未知用户' }}</h2>
+    <h2 class="author">{{ comment.user.nickname }}</h2>
     <p class="content">{{ comment.content }}</p>
     <div class="like-box">
       <img :src="isLiked ? good : ungood" @click="switchGood" class="good" alt="点赞" />
@@ -12,7 +12,6 @@
 <script setup lang="ts">
 import { useInteractionStore } from '@/stores/interaction'
 import { useToggle } from '@/composables/useToggle'
-import { useUserStore } from '@/stores/user'
 import type { Comment } from '@/types/index'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
@@ -20,7 +19,6 @@ import ungood from '@/icon/ungood.png'
 const props = defineProps<{ comment: Comment; pid: number }>()
 
 const interactionStore = useInteractionStore()
-const userStore = useUserStore()
 const key = `${props.pid}_${props.comment.id}`
 const {
   isActive: isLiked,

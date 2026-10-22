@@ -11,26 +11,20 @@
           <span class="likes">{{ likeCount }}</span>
         </div>
       </div>
-      <!-- <div class="input">
+      <div class="input">
         <el-form :model="form" :rules="rules" ref="formRef" v-if="userStore.token">
           <el-form-item prop="content">
-            <el-input
-              v-model="form.content"
-              type="textarea"
-              :rows="2"
-              placeholder="写点什么吧..."
-            />
+            <el-input v-model="form.content" type="textarea" :row="2" placeholder="写点什么吧" />
             <el-button class="inputbut" @click="submitComment">发送</el-button>
           </el-form-item>
         </el-form>
-      </div> -->
-
-      <!-- <CommentCard
-        v-for="comment of allComment"
+      </div>
+      <CommentCard
+        v-for="comment of allcomment"
         :key="comment.id"
         :comment="comment"
-        :pid="post.id"
-      /> -->
+        :pid="postId"
+      />
     </div>
     <p v-else class="empty">帖子不存在</p>
   </div>
@@ -41,25 +35,26 @@ import { useRoute } from 'vue-router'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
 import { usePostStore } from '@/stores/post'
-import { computed, onMounted } from 'vue'
+import { useUserStore } from '@/stores/user'
+import { computed, ref, reactive, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-import PostList from '@/mock/posts.json'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 import CommentCard from '@/components/CommentCard.vue'
 
 const route = useRoute()
 const postStore = usePostStore()
+const userStore = useUserStore()
 
 const postId = Number(route.params.id)
 const post = computed(() => postStore.currentPost)
 const allcomment = computed(() => post.value?.comments ?? [])
 
-onMounted(async()=>{
-  postStore.currentPost=null  // 防止残留上个帖子的数据
-  try{
+onMounted(async () => {
+  postStore.currentPost = null // 防止残留上个帖子的数据
+  try {
     await postStore.fetchPostDetail(postId)
-  }catch{}
+  } catch {}
 })
 
 // 帖子点赞+持久化
@@ -73,30 +68,22 @@ const {
   toggle: interactionStore.togglePostLike,
 })
 
-// 评论
+// 发评论
+// 表单引用
+const formRef = ref<FormInstance>()
+// 响应式表单数据
+const form = reactive({ content: '' })
+// 表单校验
+const rules: FormRules = {
+  content: { required: true, message: '请输入内容', trigger: 'blur' },
+}
 
-// // 表单引用
-// const formRef = ref<FormInstance>()
-// // 响应式表单数据
-// const form = reactive({ content: '' })
-// // 校验规则
-// // FormRules：类型注解
-// const rules: FormRules = {
-//   // required:true 非空校验
-//   // trigger:'blur' blur（失焦）时触发校验
-//   content: { required: true, message: '请输入内容', trigger: 'blur' },
-// }
-// const submitComment = async () => {
-//   if (!formRef.value) return // 表单实例是否挂载
-//   await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
-//   postStore.addComment(postId, {
-//     id: Date.now(),
-//     userId: userStore.currentId!,
-//     content: form.content,
-//     likes: 0,
-//   })
-//   form.content = ''
-// }
+const submitComment = async () => {
+  if (!formRef.value) return // 表单实例是否挂载
+  await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->停止
+  postStore.createComment(postId, form.content)
+  form.content = ''
+}
 </script>
 
 <style scoped>

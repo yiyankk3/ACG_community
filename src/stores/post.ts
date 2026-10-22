@@ -33,5 +33,14 @@ export const usePostStore = defineStore('post', () => {
     return post
   }
 
-  return { postList, currentPost, fetchPosts, fetchPostDetail, createPost }
+  // 发评论
+  const createComment = async (postId: number, content: string) => {
+    const comment = await request.post<never, Comment>(`/post/${postId}/comment`, { content })
+    if (currentPost.value) {
+      currentPost.value.comments ??= []
+      currentPost.value?.comments.push(comment)
+    }
+  }
+
+  return { postList, currentPost, fetchPosts, fetchPostDetail, createPost, createComment }
 })

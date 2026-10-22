@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { computed, reactive, ref } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
 import { useUserStore } from '@/stores/user'
@@ -82,6 +82,11 @@ if (!anime) {
 
 const userStore = useUserStore()
 const postStore = usePostStore()
+
+// 从后端获取帖子
+onMounted(() => {
+  postStore.fetchPosts(animeId)
+})
 
 // 发帖（持久化）
 // 表单实例引用

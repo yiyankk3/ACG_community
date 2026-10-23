@@ -59,7 +59,11 @@ const rules: FormRules = {
 
 const loginIn = async () => {
   if (!formRef.value) return // 表单实例是否挂载
-  await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
+  try {
+    await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->异常，停止
+  } catch {
+    return
+  }
   try {
     const { data } = await axios.post('http://localhost:3000/auth/login', {
       username: form.username,

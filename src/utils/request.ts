@@ -28,7 +28,7 @@ request.interceptors.response.use(
   (response) => response.data, // 拦截器返回的是一个数据本身
   (error) => {
     // 401：过期了，清除token+跳登陆页 且 这个请求不是发往/auth/*的接口（即注册或登录）
-    if (error.response?.status === 401 && !error.response?.url?.includes('/auth')) {
+    if (error.response?.status === 401 && !error.config?.url?.includes('/auth')) {
       localStorage.removeItem('token')
       window.location.href = '/login'
     }

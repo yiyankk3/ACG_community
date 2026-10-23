@@ -1,7 +1,8 @@
 <!-- 帖子详情 + 评论 + 点赞-->
 <template>
   <div class="page">
-    <div v-if="post" class="info">
+    <p v-if="loading" class="empty">加载中...</p>
+    <div v-else-if="post" class="info">
       <div class="base">
         <h2 class="author">{{ post.user.nickname }}</h2>
         <p class="title">{{ post.title }}</p>
@@ -19,7 +20,9 @@
           </el-form-item>
         </el-form>
       </div>
+      <p v-if="!allcomment.length" class="empty">还没有评论,留下你的评论吧!</p>
       <CommentCard
+        v-else
         v-for="comment of allcomment"
         :key="comment.id"
         :comment="comment"
@@ -45,6 +48,7 @@ import CommentCard from '@/components/CommentCard.vue'
 const route = useRoute()
 const postStore = usePostStore()
 const userStore = useUserStore()
+const loading = ref(true)
 
 const postId = Number(route.params.id)
 const post = computed(() => postStore.currentPost)
@@ -54,7 +58,10 @@ onMounted(async () => {
   postStore.currentPost = null // 防止残留上个帖子的数据
   try {
     await postStore.fetchPostDetail(postId)
-  } catch {}
+  } catch {
+  } finally {
+    loading.value = false
+  }
 })
 
 // 帖子点赞+持久化
@@ -80,9 +87,17 @@ const rules: FormRules = {
 
 const submitComment = async () => {
   if (!formRef.value) return // 表单实例是否挂载
-  await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->停止
-  postStore.createComment(postId, form.content)
-  form.content = ''
+  try {
+    await formRef.value.validate() // 表单整体校验await，等待校验结果，失败->停止
+  } catch {
+    return
+  }
+  try {
+    postStore.createComment(postId, form.content)
+    form.content = ''
+  } catch {
+    return
+  }
 }
 </script>
 

@@ -53,7 +53,8 @@
 
     <!-- 讨论贴 -->
     <div class="posts">
-      <a v-if="!postStore.postList.length" class="empty">没有相关帖子</a>
+      <a v-if="loading" class="empty">加载中...</a>
+      <a v-else-if="!postStore.postList.length" class="empty">没有相关帖子</a>
       <PostCard v-else v-for="post of postStore.postList" :key="post.id" :post="post" />
     </div>
   </div>
@@ -82,10 +83,16 @@ if (!anime) {
 
 const userStore = useUserStore()
 const postStore = usePostStore()
+const loading = ref(true) // 加载态
 
 // 从后端获取帖子
 onMounted(() => {
-  postStore.fetchPosts(animeId)
+  try {
+    postStore.fetchPosts(animeId)
+  } catch {
+  } finally {
+    loading.value = false
+  }
 })
 
 // 发帖（持久化）
@@ -110,14 +117,22 @@ const submitPublish = async () => {
   // 表单实例是否挂载
   if (!formRef.value) return
   // 整体校验是否通过
-  await formRef.value.validate()
-  await postStore.createPost({
-    title: form.title,
-    content: form.content,
-    animeId,
-  })
-  form.title = ''
-  form.content = ''
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+  try {
+    await postStore.createPost({
+      title: form.title,
+      content: form.content,
+      animeId,
+    })
+    form.title = ''
+    form.content = ''
+  } catch {
+    return
+  }
 }
 
 // 关注点赞+持久化

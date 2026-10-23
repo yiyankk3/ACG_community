@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import type { User } from '@/types'
 import usersData from '@/mock/users.json'
@@ -38,8 +38,6 @@ export const useUserStore = defineStore('user', () => {
   }
 
   // getter
-  // 获取当前登录用户的id
-  const currentId = computed(() => currentUser.value?.id)
 
   return {
     token,
@@ -50,6 +48,5 @@ export const useUserStore = defineStore('user', () => {
     userById,
     setLogin,
     removeToken,
-    currentId,
   }
 })

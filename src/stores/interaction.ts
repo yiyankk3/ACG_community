@@ -1,13 +1,15 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from './user'
+import request from '@/utils/request'
 
 export const useInteractionStore = defineStore('interaction', () => {
   const userStore = useUserStore() //获取登录的用户名
 
   const likePostId = ref<number[]>([]) //当前用户点赞过的帖子id
   const likeCommentId = ref<string[]>([]) //当前用户点赞过的“帖子-评论id”
-  const followId = ref<number[]>([]) //当前用户关注的作品
+  const followId = ref<number[]>([]) //当前用户关注的作品（旧保留）
+  const followedAnimeIds = ref<number[]>([]) //当前用户关注的作品
   const spotId = ref<number[]>([]) //当前用户收藏的地点
 
   // 加载当前用户相关数据
@@ -40,6 +42,16 @@ export const useInteractionStore = defineStore('interaction', () => {
     saveAll()
   }
 
+  // 点赞帖子
+  const likePost = async (postId: number) => {
+    return await request.post<never, { liked: boolean; likes: number }>(`/post/${postId}/like`)
+  }
+
+  // 取消点赞帖子
+  const unlikePost = async (postId: number) => {
+    return await request.delete<never, { liked: boolean; likes: number }>(`/post/${postId}/like`)
+  }
+
   //评论用户是否点赞过
   const isCommentLiked = (key: string): boolean => {
     return likeCommentId.value?.includes(key)
@@ -64,6 +76,28 @@ export const useInteractionStore = defineStore('interaction', () => {
     saveAll()
   }
 
+  // 加载关注状态
+  const loadFollows = async () => {
+    const token = userStore.token
+    if (!token) {
+      followedAnimeIds.value = []
+      return
+    }
+    followedAnimeIds.value = await request.get<never, number[]>('/follow/mine')
+  }
+
+  // 关注作品
+  const followAnime = async (animeId: number) => {
+    await request.post<never, { followed: boolean }>(`/follow/${animeId}`)
+    if (!followedAnimeIds.value.includes(animeId)) followedAnimeIds.value.push(animeId)
+  }
+
+  // 取关作品
+  const unfollowAnime = async (animeId: number) => {
+    await request.delete<never, { followed: boolean }>(`/follow/${animeId}`)
+    followedAnimeIds.value.filter((id) => id !== animeId)
+  }
+
   //用户是否收藏地址
   const isCollected = (sid: number): boolean => {
     return spotId.value.includes(sid)
@@ -78,6 +112,7 @@ export const useInteractionStore = defineStore('interaction', () => {
   return {
     followId,
     spotId,
+    followedAnimeIds,
     loadAll,
     isPostLiked,
     togglePostLike,
@@ -87,5 +122,10 @@ export const useInteractionStore = defineStore('interaction', () => {
     toggleFollow,
     isCollected,
     toggleCollect,
+    likePost,
+    unlikePost,
+    followAnime,
+    unfollowAnime,
+    loadFollows,
   }
 })

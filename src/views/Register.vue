@@ -32,7 +32,7 @@
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-import axios from 'axios'
+import request from '@/utils/request'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 
@@ -77,16 +77,14 @@ const registerIn = async () => {
   }
 
   try {
-    await axios.post('http://localhost:3000/auth/register', {
+    await request.post('/auth/register', {
       username: form.username,
       nickname: form.nickname,
       password: form.password,
     })
     ElMessage.success('注册成功')
     router.push('/login')
-  } catch (err: any) {
-    ElMessage.error(err.response?.status === 409 ? '账号已存在' : '注册失败，请重新输入')
-  }
+  } catch {}
 }
 </script>
 

@@ -3,7 +3,7 @@ import { ElMessage } from 'element-plus'
 
 // 创建request实例
 const request = axios.create({
-  baseURL: '/api', // 统一路径前缀,接口的基础地址,每个请求只写后半段
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api', // 统一路径前缀,接口的基础地址,每个请求只写后半段
   timeout: 10000, // 超时限制
 })
 

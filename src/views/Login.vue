@@ -26,11 +26,11 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import { reactive, ref } from 'vue'
-
+import type { User } from '@/types'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useInteractionStore } from '@/stores/interaction'
-import axios from 'axios'
+import request from '@/utils/request'
 import { ElMessage } from 'element-plus'
 
 const userStore = useUserStore()
@@ -65,7 +65,7 @@ const loginIn = async () => {
     return
   }
   try {
-    const { data } = await axios.post('http://localhost:3000/auth/login', {
+    const data = await request.post<never, { token: string; user: User }>('/auth/login', {
       username: form.username,
       password: form.password,
     })
@@ -73,9 +73,7 @@ const loginIn = async () => {
     interactionStore.loadAll()
     ElMessage.success('登陆成功')
     router.push('/')
-  } catch {
-    ElMessage.error('账户或密码错误')
-  }
+  } catch {}
 }
 </script>
 

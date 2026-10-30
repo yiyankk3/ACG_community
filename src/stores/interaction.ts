@@ -95,7 +95,7 @@ export const useInteractionStore = defineStore('interaction', () => {
   // 取关作品
   const unfollowAnime = async (animeId: number) => {
     await request.delete<never, { followed: boolean }>(`/follow/${animeId}`)
-    followedAnimeIds.value.filter((id) => id !== animeId)
+    followedAnimeIds.value = followedAnimeIds.value.filter((id) => id !== animeId)
   }
 
   //用户是否收藏地址

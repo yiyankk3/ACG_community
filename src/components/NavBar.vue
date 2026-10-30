@@ -19,18 +19,15 @@
 <script setup>
 import { useUserStore } from '@/stores/user'
 import { useInteractionStore } from '@/stores/interaction'
-import { usePostStore } from '@/stores/post'
 import { useRouter } from 'vue-router'
 
 const userStore = useUserStore()
 const interactionStore = useInteractionStore()
-const postStore = usePostStore()
 const router = useRouter()
 
 const logOut = () => {
   userStore.removeToken()
   interactionStore.loadAll() //加载当前用户点赞状态
-  postStore.loadAll() //加载当前用户发帖和评论状态
   router.push('/')
 }
 </script>

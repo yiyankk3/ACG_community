@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { useToggle } from '@/composables/useToggle'
+import { computed } from 'vue'
 import { useInteractionStore } from '@/stores/interaction'
 import { useUserStore } from '@/stores/user'
 import type { Post } from '@/types/index'
@@ -24,19 +24,24 @@ const interactionStore = useInteractionStore()
 const userStore = useUserStore()
 const props = defineProps<{ post: Post }>()
 
+const isLiked = computed(() => props.post.likedByMe ?? false)
+const likeCount = computed(() => props.post.likes)
 const getDetail = () => {
   router.push(`/post/${props.post.id}`)
 }
-
-// 帖子点赞模块：复用组合式函数
-const {
-  isActive: isLiked,
-  count: likeCount,
-  toggle: switchGood,
-} = useToggle(props.post.id, props.post.likes, {
-  isActive: interactionStore.isPostLiked,
-  toggle: interactionStore.togglePostLike,
-})
+const switchGood = async () => {
+  if (!userStore.token) {
+    router.push('/login')
+    return
+  }
+  try {
+    const result = isLiked.value
+      ? await interactionStore.unlikePost(props.post.id)
+      : await interactionStore.likePost(props.post.id)
+    props.post.likes = result.likes
+    props.post.likedByMe = result.liked
+  } catch {}
+}
 </script>
 
 <style scoped>

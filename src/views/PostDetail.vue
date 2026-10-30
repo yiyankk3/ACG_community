@@ -35,7 +35,7 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { useToggle } from '@/composables/useToggle'
+import { useRouter } from 'vue-router'
 import { useInteractionStore } from '@/stores/interaction'
 import { usePostStore } from '@/stores/post'
 import { useUserStore } from '@/stores/user'
@@ -46,6 +46,7 @@ import ungood from '@/icon/ungood.png'
 import CommentCard from '@/components/CommentCard.vue'
 
 const route = useRoute()
+const router = useRouter()
 const postStore = usePostStore()
 const userStore = useUserStore()
 const loading = ref(true)
@@ -53,6 +54,8 @@ const loading = ref(true)
 const postId = Number(route.params.id)
 const post = computed(() => postStore.currentPost)
 const allcomment = computed(() => post.value?.comments ?? [])
+const isLiked = computed(() => post.value?.likedByMe ?? false)
+const likeCount = computed(() => post.value?.likes ?? 0)
 
 onMounted(async () => {
   postStore.currentPost = null // 防止残留上个帖子的数据
@@ -66,14 +69,20 @@ onMounted(async () => {
 
 // 帖子点赞+持久化
 const interactionStore = useInteractionStore()
-const {
-  isActive: isLiked,
-  count: likeCount,
-  toggle: switchGood,
-} = useToggle(postId, () => post.value?.likes ?? 0, {
-  isActive: interactionStore.isPostLiked,
-  toggle: interactionStore.togglePostLike,
-})
+const switchGood = async () => {
+  if (!userStore.token) {
+    router.push('/login')
+    return
+  }
+  if (!post.value) return
+  try {
+    const result = isLiked.value
+      ? await interactionStore.unlikePost(post.value.id)
+      : await interactionStore.likePost(post.value.id)
+    post.value.likedByMe = result.liked
+    post.value.likes = result.likes
+  } catch {}
+}
 
 // 发评论
 // 表单引用

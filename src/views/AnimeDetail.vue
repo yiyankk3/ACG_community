@@ -62,8 +62,7 @@
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { reactive, ref, onMounted } from 'vue'
-import { useToggle } from '@/composables/useToggle'
+import { reactive, ref, onMounted, computed } from 'vue'
 import { useInteractionStore } from '@/stores/interaction'
 import { useUserStore } from '@/stores/user'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -84,11 +83,26 @@ if (!anime) {
 const userStore = useUserStore()
 const postStore = usePostStore()
 const loading = ref(true) // 加载态
+// 关注持久化
+const interactionStore = useInteractionStore()
+const isFollowed = computed(() => interactionStore.followedAnimeIds.includes(animeId))
+const followCount = computed(() => (anime?.followCount ?? 0) + (isFollowed.value ? 1 : 0))
+const switchFollow = async () => {
+  if (!userStore.token) {
+    router.push('/login')
+    return
+  }
+  try {
+    const result = isFollowed.value
+      ? await interactionStore.unfollowAnime(animeId)
+      : await interactionStore.followAnime(animeId)
+  } catch {}
+}
 
 // 从后端获取帖子
-onMounted(() => {
+onMounted(async () => {
   try {
-    postStore.fetchPosts(animeId)
+    await Promise.all([postStore.fetchPosts(animeId), interactionStore.loadFollows()])
   } catch {
   } finally {
     loading.value = false
@@ -134,17 +148,6 @@ const submitPublish = async () => {
     return
   }
 }
-
-// 关注点赞+持久化
-const interactionStore = useInteractionStore()
-const {
-  isActive: isFollowed,
-  count: followCount,
-  toggle: switchFollow,
-} = useToggle(animeId, anime?.followCount ?? 0, {
-  isActive: interactionStore.isFollowed,
-  toggle: interactionStore.toggleFollow,
-})
 </script>
 
 <style scoped>

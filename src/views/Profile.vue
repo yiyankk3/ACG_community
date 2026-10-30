@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { useInteractionStore } from '@/stores/interaction'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 
 import AnimeCard from '@/components/AnimeCard.vue'
 import AnimeList from '@/mock/anime.json'
@@ -31,11 +31,14 @@ const interactionStore = useInteractionStore()
 
 // follow的作品列表展示：复用AnimeCard
 const targetAnime = computed(() => {
-  return AnimeList.filter((a) => interactionStore.followId.includes(a.id))
+  return AnimeList.filter((a) => interactionStore.followedAnimeIds.includes(a.id))
 })
 // collect的地点列表展示：复用SpotCard
 const targetSpot = computed(() => {
   return SpotList.filter((a) => interactionStore.spotId.includes(a.id))
+})
+onMounted(() => {
+  interactionStore.loadFollows()
 })
 </script>
 

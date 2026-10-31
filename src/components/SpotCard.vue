@@ -17,19 +17,17 @@
 
 <script setup lang="ts">
 import type { Spot } from '@/types/index'
-import AnimeList from '@/mock/anime.json'
 import { computed } from 'vue'
 import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
+import { useAnimeStore } from '@/stores/anime'
 import star from '@/icon/star.png'
 import unstar from '@/icon/unstar.png'
 
 const interactionStore = useInteractionStore()
+const animeStore = useAnimeStore()
 const props = defineProps<{ spot: Spot }>()
-const animeName = computed(() => {
-  const anime = AnimeList.find((a) => a.id === props.spot.animeId)
-  return anime?.title ?? '未知'
-})
+const animeName = computed(() => animeStore.getById(props.spot.animeId)?.title ?? '未知')
 
 const {
   isActive: isCollected,

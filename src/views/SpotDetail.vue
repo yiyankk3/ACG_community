@@ -16,7 +16,6 @@
 
 <script setup lang="ts">
 import SpotCard from '@/components/SpotCard.vue'
-import AnimeList from '@/mock/anime.json'
 import VirtualList from '@/components/VirtualList.vue'
 import { useSpotStore } from '@/stores/spot'
 import { useAnimeStore } from '@/stores/anime'
@@ -38,7 +37,7 @@ const targetSpot = computed(() => {
   const query = input.value.trim()
   if (!query) return spotStore.spotList //没有查询默认显示所有数据
 
-  const anime = AnimeList.find((a) => a.title.includes(query))
+  const anime = animeStore.animeList.find((a) => a.title.includes(query))
   if (!anime) return []
   return spotStore.spotList.filter((a) => a.animeId === anime.id)
 })

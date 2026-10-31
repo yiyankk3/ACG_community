@@ -38,7 +38,6 @@ export interface Anime {
   desc: string
   character: string[]
   followCount: number
-  spotsID: number
 }
 
 export interface Spot {

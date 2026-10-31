@@ -20,25 +20,28 @@
 
 <script setup lang="ts">
 import { useInteractionStore } from '@/stores/interaction'
+import { useAnimeStore } from '@/stores/anime'
+import { useSpotStore } from '@/stores/spot'
 import { computed, onMounted } from 'vue'
-
 import AnimeCard from '@/components/AnimeCard.vue'
-import AnimeList from '@/mock/anime.json'
 import SpotCard from '@/components/SpotCard.vue'
-import { SpotList } from '@/mock/spot'
 
 const interactionStore = useInteractionStore()
+const animeStore = useAnimeStore()
+const spotStore = useSpotStore()
 
 // follow的作品列表展示：复用AnimeCard
 const targetAnime = computed(() => {
-  return AnimeList.filter((a) => interactionStore.followedAnimeIds.includes(a.id))
+  return animeStore.animeList.filter((a) => interactionStore.followedAnimeIds.includes(a.id))
 })
 // collect的地点列表展示：复用SpotCard
 const targetSpot = computed(() => {
-  return SpotList.filter((a) => interactionStore.spotId.includes(a.id))
+  return spotStore.spotList.filter((a) => interactionStore.spotId.includes(a.id))
 })
 onMounted(() => {
   interactionStore.loadFollows()
+  animeStore.ensureLoaded().catch(() => {})
+  spotStore.ensureLoaded().catch(() => {})
 })
 </script>
 

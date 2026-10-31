@@ -23,7 +23,8 @@
 
     <!-- 作品列表 -->
     <div class="grid">
-      <a v-if="targetAnimeList.length === 0" class="empty">没有目标内容</a>
+      <a v-if="loading" class="empty">加载中...</a>
+      <a v-else-if="targetAnimeList.length === 0" class="empty">没有目标内容</a>
       <!-- 父传子props -->
       <AnimeCard v-else v-for="anime of targetAnimeList" :key="anime.id" :anime="anime" />
     </div>
@@ -32,11 +33,21 @@
 
 <script setup lang="ts">
 import AnimeCard from '@/components/AnimeCard.vue'
-import AnimeList from '@/mock/anime.json'
-import { ref, computed } from 'vue'
+import { useAnimeStore } from '@/stores/anime'
+import { ref, computed, onMounted } from 'vue'
+
+const animeStore = useAnimeStore()
+const loading = ref(true)
+onMounted(async () => {
+  try {
+    await animeStore.ensureLoaded()
+  } finally {
+    loading.value = false
+  }
+})
 
 // 去重后的所有tag
-const tagList = ['全部', ...new Set(AnimeList.flatMap((a) => a.tags))]
+const tagList = computed(() => ['全部', ...new Set(animeStore.animeList.flatMap((a) => a.tags))])
 
 // 被选中的tag
 const targetTag = ref('全部')
@@ -50,11 +61,11 @@ const selectTag = (tag: string) => {
 
 // 过滤tag筛选/搜索结果
 const targetAnimeList = computed(() => {
-  let list = AnimeList
+  let list = animeStore.animeList
 
   // 1.tag筛选
   if (targetTag.value && targetTag.value !== '全部') {
-    list = AnimeList.filter((a) => a.tags.includes(targetTag.value)) //选中tag，过滤目标数据
+    list = animeStore.animeList.filter((a) => a.tags.includes(targetTag.value)) //选中tag，过滤目标数据
   }
   // 2.搜索筛选
   if (searchInput.value) {

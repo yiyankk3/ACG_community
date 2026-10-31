@@ -67,18 +67,15 @@ import { useInteractionStore } from '@/stores/interaction'
 import { useUserStore } from '@/stores/user'
 import type { FormInstance, FormRules } from 'element-plus'
 import { usePostStore } from '@/stores/post'
-
-import AnimeList from '@/mock/anime.json'
+import { useAnimeStore } from '@/stores/anime'
 import PostCard from '@/components/PostCard.vue'
 
 // 获取作品id和对象
 const route = useRoute()
 const router = useRouter()
+const animeStore = useAnimeStore()
 const animeId = Number(route.params.id)
-const anime = AnimeList.find((a) => a.id === animeId)
-if (!anime) {
-  router.replace({ name: 'notFound' })
-}
+const anime = computed(() => animeStore.getById(animeId))
 
 const userStore = useUserStore()
 const postStore = usePostStore()
@@ -86,23 +83,27 @@ const loading = ref(true) // 加载态
 // 关注持久化
 const interactionStore = useInteractionStore()
 const isFollowed = computed(() => interactionStore.followedAnimeIds.includes(animeId))
-const followCount = computed(() => (anime?.followCount ?? 0) + (isFollowed.value ? 1 : 0))
+const followCount = computed(() => (anime.value?.followCount ?? 0) + (isFollowed.value ? 1 : 0))
 const switchFollow = async () => {
   if (!userStore.token) {
     router.push('/login')
     return
   }
   try {
-    const result = isFollowed.value
-      ? await interactionStore.unfollowAnime(animeId)
-      : await interactionStore.followAnime(animeId)
+    if (isFollowed.value) await interactionStore.unfollowAnime(animeId)
+    else await interactionStore.followAnime(animeId)
   } catch {}
 }
 
 // 从后端获取帖子
 onMounted(async () => {
   try {
-    await Promise.all([postStore.fetchPosts(animeId), interactionStore.loadFollows()])
+    await Promise.all([
+      animeStore.ensureLoaded(),
+      postStore.fetchPosts(animeId),
+      interactionStore.loadFollows(),
+    ])
+    if (!animeStore.getById(animeId)) router.replace({ name: 'notFound' })
   } catch {
   } finally {
     loading.value = false

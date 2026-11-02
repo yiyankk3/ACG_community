@@ -27,7 +27,7 @@ const router = useRouter()
 
 const logOut = () => {
   userStore.removeToken()
-  interactionStore.loadAll() //加载当前用户点赞状态
+  interactionStore.resetUserState() // 清除上个用户状态
   router.push('/')
 }
 </script>

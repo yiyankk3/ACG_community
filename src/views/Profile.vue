@@ -36,9 +36,10 @@ const targetAnime = computed(() => {
 })
 // collect的地点列表展示：复用SpotCard
 const targetSpot = computed(() => {
-  return spotStore.spotList.filter((a) => interactionStore.spotId.includes(a.id))
+  return spotStore.spotList.filter((a) => interactionStore.collectedSpotIds.includes(a.id))
 })
 onMounted(() => {
+  interactionStore.loadCollections()
   interactionStore.loadFollows()
   animeStore.ensureLoaded().catch(() => {})
   spotStore.ensureLoaded().catch(() => {})

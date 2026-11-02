@@ -4,30 +4,40 @@
     <p class="content">{{ comment.content }}</p>
     <div class="like-box">
       <img :src="isLiked ? good : ungood" @click="switchGood" class="good" alt="点赞" />
-      <p class="likes">{{ likeCount }}</p>
+      <p class="likes">{{ comment.likes }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useInteractionStore } from '@/stores/interaction'
-import { useToggle } from '@/composables/useToggle'
+import { useUserStore } from '@/stores/user'
+import { useRouter } from 'vue-router'
 import type { Comment } from '@/types/index'
 import good from '@/icon/good.png'
 import ungood from '@/icon/ungood.png'
 
-const props = defineProps<{ comment: Comment; pid: number }>()
-
+const props = defineProps<{ comment: Comment }>()
 const interactionStore = useInteractionStore()
-const key = `${props.pid}_${props.comment.id}`
-const {
-  isActive: isLiked,
-  count: likeCount,
-  toggle: switchGood,
-} = useToggle(key, props.comment.likes, {
-  isActive: interactionStore.isCommentLiked,
-  toggle: interactionStore.toggleCommentLike,
-})
+const userStore = useUserStore()
+const router = useRouter()
+
+const isLiked = computed(() => props.comment.likedByMe ?? false)
+const switchGood = async () => {
+  if (!userStore.token) {
+    router.push('/login')
+    return
+  }
+  try {
+    // liked=true走unlike
+    const result = isLiked.value
+      ? await interactionStore.unlikeComment(props.comment.id)
+      : await interactionStore.likeComment(props.comment.id)
+    props.comment.likes = result.likes
+    props.comment.likedByMe = result.liked
+  } catch {}
+}
 </script>
 
 <style scoped>

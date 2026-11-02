@@ -15,6 +15,7 @@ export interface Comment {
   likes: number
   commentTime: string
   user: User
+  likedByMe?: boolean
 }
 
 export interface Post {

@@ -5,7 +5,7 @@
     <p class="content">{{ post.content }}</p>
     <div class="like-box">
       <img :src="isLiked ? good : ungood" @click.stop="switchGood" class="good" alt="点赞" />
-      <span class="likes">{{ likeCount }}</span>
+      <span class="likes">{{ post.likes }}</span>
     </div>
   </div>
 </template>
@@ -25,7 +25,7 @@ const userStore = useUserStore()
 const props = defineProps<{ post: Post }>()
 
 const isLiked = computed(() => props.post.likedByMe ?? false)
-const likeCount = computed(() => props.post.likes)
+
 const getDetail = () => {
   router.push(`/post/${props.post.id}`)
 }

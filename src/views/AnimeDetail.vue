@@ -21,7 +21,7 @@
           <div class="followbut">
             <el-button @click="switchFollow" :type="isFollowed ? 'info' : 'primary'">
               {{ isFollowed ? 'UNFOLLOW' : 'FOLLOW' }}
-              <span class="follow-count">{{ followCount }}</span>
+              <span class="follow-count">{{ anime.followCount }}</span>
             </el-button>
           </div>
         </div>
@@ -83,15 +83,18 @@ const loading = ref(true) // 加载态
 // 关注持久化
 const interactionStore = useInteractionStore()
 const isFollowed = computed(() => interactionStore.followedAnimeIds.includes(animeId))
-const followCount = computed(() => (anime.value?.followCount ?? 0) + (isFollowed.value ? 1 : 0))
+
 const switchFollow = async () => {
   if (!userStore.token) {
     router.push('/login')
     return
   }
   try {
-    if (isFollowed.value) await interactionStore.unfollowAnime(animeId)
-    else await interactionStore.followAnime(animeId)
+    if (!anime.value) return
+    const result = isFollowed.value
+      ? await interactionStore.unfollowAnime(animeId)
+      : await interactionStore.followAnime(animeId)
+    anime.value.followCount = result.count
   } catch {}
 }
 

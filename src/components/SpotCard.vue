@@ -9,7 +9,7 @@
       <p class="desc">{{ spot.desc }}</p>
       <div class="like-box">
         <img class="good" :src="isCollected ? star : unstar" @click="switchGood" alt="收藏" />
-        <span class="likes">{{ collectCount }}</span>
+        <span class="likes">{{ spot.collected }}</span>
       </div>
     </div>
   </div>
@@ -18,25 +18,35 @@
 <script setup lang="ts">
 import type { Spot } from '@/types/index'
 import { computed } from 'vue'
-import { useToggle } from '@/composables/useToggle'
 import { useInteractionStore } from '@/stores/interaction'
 import { useAnimeStore } from '@/stores/anime'
+import { useUserStore } from '@/stores/user'
+import { useRouter } from 'vue-router'
+
 import star from '@/icon/star.png'
 import unstar from '@/icon/unstar.png'
 
 const interactionStore = useInteractionStore()
 const animeStore = useAnimeStore()
+const userStore = useUserStore()
+const router = useRouter()
+
 const props = defineProps<{ spot: Spot }>()
 const animeName = computed(() => animeStore.getById(props.spot.animeId)?.title ?? '未知')
 
-const {
-  isActive: isCollected,
-  count: collectCount,
-  toggle: switchGood,
-} = useToggle(props.spot.id, props.spot.collected, {
-  isActive: interactionStore.isCollected,
-  toggle: interactionStore.toggleCollect,
-})
+const isCollected = computed(() => interactionStore.collectedSpotIds.includes(props.spot.id))
+const switchGood = async () => {
+  if (!userStore.token) {
+    router.push('/login')
+    return
+  }
+  try {
+    const result = isCollected.value
+      ? await interactionStore.uncollectSpot(props.spot.id)
+      : await interactionStore.collectSpot(props.spot.id)
+    props.spot.collected = result.count
+  } catch {}
+}
 </script>
 
 <style scoped>

@@ -3,50 +3,34 @@ import { defineStore } from 'pinia'
 import { useUserStore } from './user'
 import request from '@/utils/request'
 
+type LikeResult = { liked: boolean; likes: number }
+type CollectResult = { collected: boolean; count: number }
+type FollowResult = { followed: boolean; count: number }
+
 export const useInteractionStore = defineStore('interaction', () => {
   const userStore = useUserStore() //获取登录的用户名
 
-  const likeCommentId = ref<string[]>([]) //当前用户点赞过的“帖子-评论id”
   const followedAnimeIds = ref<number[]>([]) //当前用户关注的作品
-  const spotId = ref<number[]>([]) //当前用户收藏的地点
+  const collectedSpotIds = ref<number[]>([]) // 当前用户收藏的地点
 
-  // 加载当前用户相关数据
-  const loadAll = () => {
-    const name = userStore.username
-    likeCommentId.value = JSON.parse(localStorage.getItem(`likeCommentId_${name}`) || '[]')
-    spotId.value = JSON.parse(localStorage.getItem(`spotId_${name}`) || '[]')
-  }
-
-  // 相关数据状况写入localStorage
-  const saveAll = () => {
-    const name = userStore.username
-    localStorage.setItem(`likeCommentId_${name}`, JSON.stringify(likeCommentId.value))
-    localStorage.setItem(`spotId_${name}`, JSON.stringify(spotId.value))
-  }
-
-  // 点赞帖子
+  // 帖子点赞
   const likePost = async (postId: number) => {
-    return await request.post<never, { liked: boolean; likes: number }>(`/post/${postId}/like`)
+    return await request.post<never, LikeResult>(`/post/${postId}/like`)
   }
-
-  // 取消点赞帖子
   const unlikePost = async (postId: number) => {
-    return await request.delete<never, { liked: boolean; likes: number }>(`/post/${postId}/like`)
+    return await request.delete<never, LikeResult>(`/post/${postId}/like`)
   }
 
-  //评论用户是否点赞过
-  const isCommentLiked = (key: string): boolean => {
-    return likeCommentId.value?.includes(key)
+  // 评论点赞
+  const likeComment = async (commentId: number) => {
+    return await request.post<never, LikeResult>(`/comment/${commentId}/like`)
   }
-  //切换评论点赞状态:点赞/取消点赞
-  const toggleCommentLike = (key: string) => {
-    const i = likeCommentId.value.indexOf(key)
-    i > -1 ? likeCommentId.value.splice(i, 1) : likeCommentId.value.push(key)
-    // 更新状态
-    saveAll()
+  const unlikeComment = async (commentId: number) => {
+    return await request.delete<never, LikeResult>(`/comment/${commentId}/like`)
   }
 
-  // 加载关注状态
+  // 关注
+  // 加载关注状态:anime是公开页面，没有当前用户信息，所以需要加载
   const loadFollows = async () => {
     const token = userStore.token
     if (!token) {
@@ -55,42 +39,61 @@ export const useInteractionStore = defineStore('interaction', () => {
     }
     followedAnimeIds.value = await request.get<never, number[]>('/follow/mine')
   }
-
-  // 关注作品
   const followAnime = async (animeId: number) => {
-    await request.post<never, { followed: boolean }>(`/follow/${animeId}`)
+    const res = await request.post<never, FollowResult>(`/follow/${animeId}`)
     if (!followedAnimeIds.value.includes(animeId)) followedAnimeIds.value.push(animeId)
+    return res
   }
-
-  // 取关作品
   const unfollowAnime = async (animeId: number) => {
-    await request.delete<never, { followed: boolean }>(`/follow/${animeId}`)
+    const res = await request.delete<never, FollowResult>(`/follow/${animeId}`)
     followedAnimeIds.value = followedAnimeIds.value.filter((id) => id !== animeId)
+    return res
   }
 
-  //用户是否收藏地址
-  const isCollected = (sid: number): boolean => {
-    return spotId.value.includes(sid)
+  // 地点收藏
+  // 加载收藏状态
+  const loadCollections = async () => {
+    if (!userStore.token) {
+      collectedSpotIds.value = []
+      return
+    }
+    collectedSpotIds.value = await request.get<never, number[]>('/spot/mine')
   }
-  //切换用户收藏状态
-  const toggleCollect = (sid: number) => {
-    const i = spotId.value.indexOf(sid)
-    i > -1 ? spotId.value.splice(i, 1) : spotId.value.push(sid)
-    saveAll()
+  const collectSpot = async (spotId: number) => {
+    const res = await request.post<never, CollectResult>(`/spot/${spotId}/collect`)
+    if (!collectedSpotIds.value.includes(spotId)) collectedSpotIds.value.push(spotId)
+    return res
+  }
+  const uncollectSpot = async (spotId: number) => {
+    const res = await request.delete<never, CollectResult>(`/spot/${spotId}/collect`)
+    collectedSpotIds.value = collectedSpotIds.value.filter((id) => id != spotId)
+    return res
+  }
+
+  // 退出登录清空用户态
+  const resetUserState = () => {
+    followedAnimeIds.value = []
+    collectedSpotIds.value = []
+  }
+
+  const loadAll = async () => {
+    await Promise.all([loadFollows(), loadCollections()])
   }
 
   return {
-    spotId,
     followedAnimeIds,
-    loadAll,
-    isCommentLiked,
-    toggleCommentLike,
-    isCollected,
-    toggleCollect,
+    collectedSpotIds,
     likePost,
     unlikePost,
+    likeComment,
+    unlikeComment,
     followAnime,
     unfollowAnime,
     loadFollows,
+    collectSpot,
+    uncollectSpot,
+    loadCollections,
+    loadAll,
+    resetUserState,
   }
 })

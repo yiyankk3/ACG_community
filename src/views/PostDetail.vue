@@ -21,13 +21,7 @@
         </el-form>
       </div>
       <p v-if="!allcomment.length" class="empty">还没有评论,留下你的评论吧!</p>
-      <CommentCard
-        v-else
-        v-for="comment of allcomment"
-        :key="comment.id"
-        :comment="comment"
-        :pid="postId"
-      />
+      <CommentCard v-else v-for="comment of allcomment" :key="comment.id" :comment="comment" />
     </div>
     <p v-else class="empty">帖子不存在</p>
   </div>

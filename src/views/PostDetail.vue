@@ -55,7 +55,12 @@ onMounted(async () => {
   postStore.currentPost = null // 防止残留上个帖子的数据
   try {
     await postStore.fetchPostDetail(postId)
-  } catch {
+  } catch (error) {
+    // 只有 404 才代表"资源不存在"，跳统一 404 页；
+    // 断网/500 不能当成 404，留给拦截器提示 + 页面显示"加载失败"
+    if ((error as any)?.response?.status === 404) {
+      router.replace({ name: 'notFound' })
+    }
   } finally {
     loading.value = false
   }

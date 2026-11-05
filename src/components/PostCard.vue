@@ -1,11 +1,18 @@
 <template>
   <div class="card" @click="getDetail">
-    <p class="author">{{ post.user.nickname }}</p>
-    <h2 class="title">{{ post.title }}</h2>
-    <p class="content">{{ post.content }}</p>
-    <div class="like-box">
-      <img :src="isLiked ? good : ungood" @click.stop="switchGood" class="good" alt="点赞" />
-      <span class="likes">{{ post.likes }}</span>
+    <div class="media">
+      <img v-if="images.length" v-lazy="images[0]" class="cover" alt="帖子图片" />
+      <div v-else class="text-cover" :class="{ short: post.content.length < 20 }">
+        {{ post.content }}
+      </div>
+    </div>
+    <h3 class="title">{{ post.title }}</h3>
+    <div class="meta">
+      <span class="author">{{ post.user.nickname }}</span>
+      <div class="like-box">
+        <img :src="isLiked ? good : ungood" @click.stop="switchGood" class="good" alt="点赞" />
+        <span class="likes">{{ post.likes }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -23,12 +30,10 @@ const router = useRouter()
 const interactionStore = useInteractionStore()
 const userStore = useUserStore()
 const props = defineProps<{ post: Post }>()
+const images = computed(() => props.post.images ?? [])
 
+// 帖子点赞
 const isLiked = computed(() => props.post.likedByMe ?? false)
-
-const getDetail = () => {
-  router.push(`/post/${props.post.id}`)
-}
 const switchGood = async () => {
   if (!userStore.token) {
     router.push('/login')
@@ -42,49 +47,129 @@ const switchGood = async () => {
     props.post.likedByMe = result.liked
   } catch {}
 }
+
+const getDetail = () => {
+  router.push(`/post/${props.post.id}`)
+}
 </script>
 
 <style scoped>
 /* 帖子卡片 */
 .card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
   border-radius: 12px;
   background: #fff;
-  padding: 10px 15px;
-  margin-bottom: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   cursor: pointer;
-  transition: transform 0.2s;
-  position: relative;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-/* 作者 */
-.author {
-  display: inline-block;
-  align-self: flex-start;
-  font-size: 15px;
-  font-weight: 500;
-  padding: 3px 12px;
+/* 封面区：有图显示第一张，无图显示内容 */
+.media {
+  width: 100%;
+  aspect-ratio: 1; /* 正方形 */
+  border-radius: 10px;
+  overflow: hidden; /* 隐藏超出部分 */
   background: var(--el-color-primary-light-9);
-  border-radius: 8px;
+}
+.cover {
+  /* 显示为media的`aspect-ratio`+填满容器 */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.text-cover {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  background: linear-gradient(
+    135deg,
+    var(--el-color-primary-light-9),
+    var(--el-color-primary-light-8)
+  );
+  color: #666;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+.text-cover.short {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--el-color-primary-dark-2);
+  line-height: 1.6;
 }
 
 /* 标题 */
 .title {
+  margin: 12px 0 10px;
   color: #333;
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-/* 帖子内容 */
-.content {
-  font-size: x-small;
+/* 底部：左作者，右点赞 */
+.meta {
+  /* 不管上面内容有多少，都保持在卡片底部 */
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.author {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  background: var(--el-color-primary-light-9);
+  border-radius: 6px;
+  color: var(--el-color-primary-dark-2);
+  max-width: 60%; /* 最大宽度为底栏60% */
+  overflow: hidden; /* 隐藏超出部分 */
+  text-overflow: ellipsis; /* 裁剪显示省略号 */
+  white-space: nowrap; /* 不换行 */
+}
+
+/* 点赞（覆盖全局 .like-box 的 absolute 定位，保持在 meta 行内） */
+.like-box {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0; /* 不压缩 */
+}
+.good {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.good:hover {
+  transform: scale(1.15);
+}
+.likes {
+  font-size: 12px;
   color: #999;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>

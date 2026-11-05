@@ -7,6 +7,19 @@
         <h2 class="author">{{ post.user.nickname }}</h2>
         <p class="title">{{ post.title }}</p>
         <p class="content">{{ post.content }}</p>
+        <div v-if="images.length" class="images" :class="{ single: images.length === 1 }">
+          <el-image
+            v-for="(img, i) of images"
+            :key="img"
+            :src="img"
+            :preview-src-list="images"
+            :initial-index="i"
+            fit="cover"
+            class="post-img"
+            preview-teleported
+            @click.stop
+          />
+        </div>
         <div class="like-box">
           <img :src="isLiked ? good : ungood" @click="switchGood" class="good" alt="点赞" />
           <span class="likes">{{ likeCount }}</span>
@@ -43,13 +56,13 @@ const route = useRoute()
 const router = useRouter()
 const postStore = usePostStore()
 const userStore = useUserStore()
+const interactionStore = useInteractionStore()
 const loading = ref(true)
 
 const postId = Number(route.params.id)
 const post = computed(() => postStore.currentPost)
+const images = computed(() => post.value?.images ?? [])
 const allcomment = computed(() => post.value?.comments ?? [])
-const isLiked = computed(() => post.value?.likedByMe ?? false)
-const likeCount = computed(() => post.value?.likes ?? 0)
 
 onMounted(async () => {
   postStore.currentPost = null // 防止残留上个帖子的数据
@@ -66,8 +79,10 @@ onMounted(async () => {
   }
 })
 
-// 帖子点赞+持久化
-const interactionStore = useInteractionStore()
+// 帖子点赞
+const isLiked = computed(() => post.value?.likedByMe ?? false)
+const likeCount = computed(() => post.value?.likes ?? 0)
+
 const switchGood = async () => {
   if (!userStore.token) {
     router.push('/login')
@@ -186,5 +201,45 @@ const submitComment = async () => {
 .input :deep(.el-button:hover) {
   box-shadow: 0 6px 20px rgba(107, 140, 168, 0.4);
   transform: translateY(-2px);
+}
+
+.images {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 720px;
+  margin: 4px 0;
+}
+.images .post-img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: block;
+  object-fit: cover;
+}
+.images.single {
+  grid-template-columns: 1fr;
+  max-width: 200px;
+}
+
+/* 点赞 */
+.like-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+}
+.good {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.good:hover {
+  transform: scale(1.1);
+}
+.likes {
+  font-size: 14px;
+  color: #999;
 }
 </style>

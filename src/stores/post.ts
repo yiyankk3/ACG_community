@@ -27,7 +27,12 @@ export const usePostStore = defineStore('post', () => {
   }
 
   // 发帖
-  const createPost = async (payload: { animeId: number; title: string; content: string }) => {
+  const createPost = async (payload: {
+    animeId: number
+    title: string
+    content: string
+    images?: string[]
+  }) => {
     const post = await request.post<never, Post>('post', payload)
     postList.value.unshift(post)
     return post

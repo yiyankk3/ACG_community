@@ -5,7 +5,7 @@
     <div class="card">
       <a v-if="loading" class="empty">加载中...</a>
       <a class="empty" v-else-if="targetSpot.length === 0">没有目标内容</a>
-      <VirtualList v-else :list="targetSpot" :itemHeight="200" :containerHeight="600">
+      <VirtualList v-else :list="targetSpot" :itemHeight="176" :containerHeight="600">
         <template #default="{ item }">
           <SpotCard :spot="item" />
         </template>
@@ -20,6 +20,7 @@ import VirtualList from '@/components/VirtualList.vue'
 import { useSpotStore } from '@/stores/spot'
 import { useAnimeStore } from '@/stores/anime'
 import { ref, computed, onMounted } from 'vue'
+
 const input = ref('')
 const loading = ref(true)
 const animeStore = useAnimeStore()

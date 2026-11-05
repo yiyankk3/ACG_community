@@ -29,6 +29,7 @@ export interface Post {
   postTime: string
   user: User
   comments?: Comment[]
+  images?: string[] | null
 }
 
 export interface Anime {

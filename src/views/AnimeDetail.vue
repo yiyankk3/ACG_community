@@ -41,11 +41,31 @@
     <!-- 发帖 -->
     <div class="publish" v-if="userStore.token">
       <el-form :model="form" ref="formRef" :rules="rules">
+        <!-- 标题 -->
         <el-form-item prop="title" class="title">
           <el-input v-model="form.title" placeholder="标题" />
         </el-form-item>
+        <!-- 内容 -->
         <el-form-item prop="content" class="content">
           <el-input v-model="form.content" type="textarea" :rows="3" placeholder="内容" />
+        </el-form-item>
+        <!-- 图片 -->
+        <el-form-item>
+          <el-upload
+            v-model:file-list="fileList"
+            :action="`${apiBase}/upload`"
+            name="files"
+            multiple
+            :limit="9"
+            accept="image/jpeg,image/png,image/webp"
+            list-type="picture-card"
+            :headers="{ Authorization: `Bearer ${userStore.token}` }"
+            :before-upload="beforeUpload"
+            :on-success="upload"
+            :on-remove="remove"
+          >
+            <span>+</span>
+          </el-upload>
         </el-form-item>
         <el-button @click="submitPublish">发布</el-button>
       </el-form>
@@ -65,25 +85,56 @@ import { useRoute, useRouter } from 'vue-router'
 import { reactive, ref, onMounted, computed } from 'vue'
 import { useInteractionStore } from '@/stores/interaction'
 import { useUserStore } from '@/stores/user'
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormRules, UploadFile, UploadProps, UploadUserFile } from 'element-plus'
 import { usePostStore } from '@/stores/post'
 import { useAnimeStore } from '@/stores/anime'
 import PostCard from '@/components/PostCard.vue'
+import { ElMessage } from 'element-plus'
 
-// 获取作品id和对象
 const route = useRoute()
 const router = useRouter()
 const animeStore = useAnimeStore()
+const userStore = useUserStore()
+const postStore = usePostStore()
+const interactionStore = useInteractionStore()
+const loading = ref(true) // 加载态
+
 const animeId = Number(route.params.id)
 const anime = computed(() => animeStore.getById(animeId))
 
-const userStore = useUserStore()
-const postStore = usePostStore()
-const loading = ref(true) // 加载态
-// 关注持久化
-const interactionStore = useInteractionStore()
-const isFollowed = computed(() => interactionStore.followedAnimeIds.includes(animeId))
+// 上传图片
+const apiBase = import.meta.env.VITE_API_BASE_URL ?? '/api'
+const fileList = ref<UploadUserFile[]>([]) // 略缩图，含有name/url/status/response字段
+const images = ref<string[]>([]) // 图
+// 前端大小/类型预检
+const beforeUpload: UploadProps['beforeUpload'] = (file) => {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    ElMessage.error('只支持jpg/png/webp类型的图片')
+    return false
+  }
+  if (file.size > 2 * 1024_1024) {
+    ElMessage.error('单张不能超过2MB')
+    return false
+  }
+  return true
+}
+// 上传成功回调
+const upload = (response: any) => {
+  const data = typeof response === 'string' ? JSON.parse(response) : response
+  // 每个文件单独发一次请求，每次回调响应里只有当前这一张图的 URL
+  const url = data.urls?.[0]
+  if (url) images.value.push(url)
+}
+// 删除回调
+const remove = (uploadFile: UploadFile) => {
+  const data =
+    typeof uploadFile.response === 'string' ? JSON.parse(uploadFile.response) : uploadFile.response
+  const url = data?.urls?.[0] ?? uploadFile.url
+  if (url) images.value = images.value.filter((u) => u !== url)
+}
 
+// 关注
+const isFollowed = computed(() => interactionStore.followedAnimeIds.includes(animeId))
 const switchFollow = async () => {
   if (!userStore.token) {
     router.push('/login')
@@ -113,7 +164,7 @@ onMounted(async () => {
   }
 })
 
-// 发帖（持久化）
+// 发帖
 // 表单实例引用
 const formRef = ref<FormInstance>()
 // 响应式表单数据
@@ -145,9 +196,12 @@ const submitPublish = async () => {
       title: form.title,
       content: form.content,
       animeId,
+      images: images.value,
     })
     form.title = ''
     form.content = ''
+    fileList.value = []
+    images.value = []
   } catch {
     return
   }
@@ -358,6 +412,20 @@ const submitPublish = async () => {
     0 12px 32px rgba(107, 140, 168, 0.08);
 }
 
+/* 上传缩略图缩小 */
+.publish :deep(.el-upload--picture-card),
+.publish :deep(.el-upload-list--picture-card .el-upload-list__item) {
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+}
+
+.publish :deep(.el-upload--picture-card) {
+  line-height: 88px;
+  font-size: 24px;
+  color: var(--el-color-primary);
+}
+
 .publish :deep(.el-button) {
   border-radius: 20px;
   padding: 10px 32px;
@@ -377,11 +445,16 @@ const submitPublish = async () => {
 
 /* 帖子列表 */
 .posts {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   max-width: 1100px;
   margin: 0 auto;
-  padding: 28px 0 0;
-  gap: 20px;
+  gap: 10px;
+  padding: 20px;
+}
+.posts .empty {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 40px 0;
 }
 </style>

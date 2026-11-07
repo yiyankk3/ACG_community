@@ -51,14 +51,22 @@ const form = reactive({
 
 // 校验规则
 const rules: FormRules = {
-  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
-  nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }],
+  username: [
+    { required: true, message: '请输入账号', trigger: 'blur' },
+    { max: 50, message: '账号不能超过50个字符', trigger: 'blur' },
+  ],
+  nickname: [
+    { required: true, message: '请输入昵称', trigger: 'blur' },
+    { max: 50, message: '昵称不能超过50个字符', trigger: 'blur' },
+  ],
   password: [
     { required: true, message: '请输入密码' },
     { min: 6, trigger: 'blur', message: '密码至少6位' },
+    { max: 72, trigger: 'blur', message: '密码不能超过72位' },
   ],
   confirmPassword: [
     { required: true, message: '请重新输入密码进行确认' },
+    { max: 72, trigger: 'blur', message: '密码不能超过72位' },
     {
       validator: (rule, value, callback) => {
         value === form.password ? callback() : callback(new Error('两次输入的密码不一致'))
@@ -88,4 +96,15 @@ const registerIn = async () => {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+/* 表单卡片 */
+.base {
+  box-sizing: border-box;
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 32px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(107, 140, 168, 0.12);
+}
+</style>

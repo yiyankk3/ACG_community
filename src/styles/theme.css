@@ -20,7 +20,9 @@
 
 /* 背景 */
 .page {
-  min-height: 100vh;
+  /* 减掉 NavBar 高度 */
+  min-height: calc(100vh - 60px);
+  box-sizing: border-box;
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
   padding: 40px 20px;
 }

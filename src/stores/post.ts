@@ -6,12 +6,28 @@ import request from '@/utils/request'
 
 export const usePostStore = defineStore('post', () => {
   const userStore = useUserStore()
+  // 所有帖子
+  const allPostList = ref<Post[]>([])
+  // 当前用户的所有帖子
+  const myPostList = ref<Post[]>([])
   // 存anime下帖子
   const postList = ref<Post[]>([])
   // 存帖子详情
   const currentPost = ref<Post | null>(null)
   // 用户发布的评论{postId:comment[]}：字典
   const userComment = ref<Record<number, Comment[]>>({})
+
+  const loadPosts = async () => {
+    allPostList.value = await request.get<never, Post[]>(`/post`)
+  }
+
+  const getMyPosts = async () => {
+    if (!userStore.token) {
+      myPostList.value = []
+      return
+    }
+    myPostList.value = await request.get<never, Post[]>(`/post/mine`)
+  }
 
   // 获取当前animeId对应模块的帖子
   const fetchPosts = async (animeId: number) => {
@@ -32,6 +48,7 @@ export const usePostStore = defineStore('post', () => {
     title: string
     content: string
     images?: string[]
+    spotId?: number
   }) => {
     const post = await request.post<never, Post>('post', payload)
     postList.value.unshift(post)
@@ -47,5 +64,16 @@ export const usePostStore = defineStore('post', () => {
     }
   }
 
-  return { postList, currentPost, fetchPosts, fetchPostDetail, createPost, createComment }
+  return {
+    allPostList,
+    myPostList,
+    postList,
+    currentPost,
+    fetchPosts,
+    fetchPostDetail,
+    createPost,
+    createComment,
+    loadPosts,
+    getMyPosts,
+  }
 })

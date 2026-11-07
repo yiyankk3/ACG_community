@@ -6,6 +6,9 @@
         {{ post.content }}
       </div>
     </div>
+    <div class="spotinfo">
+      <span v-if="post.spot" class="spottag">📍{{ post.spot.name }}</span>
+    </div>
     <h3 class="title">{{ post.title }}</h3>
     <div class="meta">
       <span class="author">{{ post.user.nickname }}</span>
@@ -171,5 +174,23 @@ const getDetail = () => {
 .likes {
   font-size: 12px;
   color: #999;
+}
+
+.spotinfo {
+  margin: 8px 0px 0px;
+}
+.spottag {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  background: var(--el-color-info-light-9);
+  border-radius: 6px;
+  color: var(--el-color-info-dark-2);
+
+  overflow: hidden; /* 隐藏超出部分 */
+  text-overflow: ellipsis; /* 裁剪显示省略号 */
+  white-space: nowrap; /* 不换行 */
 }
 </style>

@@ -5,6 +5,7 @@
     <div v-else-if="post" class="info">
       <div class="base">
         <h2 class="author">{{ post.user.nickname }}</h2>
+        <span class="spottag" v-if="post.spot">📍{{ post.spot.name }}</span>
         <p class="title">{{ post.title }}</p>
         <p class="content">{{ post.content }}</p>
         <div v-if="images.length" class="images" :class="{ single: images.length === 1 }">
@@ -105,7 +106,10 @@ const formRef = ref<FormInstance>()
 const form = reactive({ content: '' })
 // 表单校验
 const rules: FormRules = {
-  content: { required: true, message: '请输入内容', trigger: 'blur' },
+  content: [
+    { required: true, message: '请输入内容', trigger: 'blur' },
+    { max: 600, message: '评论不能超过600个字符', trigger: 'blur' },
+  ],
 }
 
 const submitComment = async () => {
@@ -154,12 +158,16 @@ const submitComment = async () => {
 .author {
   display: inline-block;
   align-self: flex-start;
+  max-width: 100%;
   font-size: 15px;
   font-weight: 500;
   padding: 3px 12px;
   background: var(--el-color-primary-light-9);
   border-radius: 8px;
   color: var(--el-color-primary-dark-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 帖子标题 */
@@ -170,6 +178,7 @@ const submitComment = async () => {
   line-height: 1.4;
   color: #333;
   letter-spacing: 0.3px;
+  overflow-wrap: anywhere;
 }
 
 /* 帖子内容 */
@@ -179,6 +188,7 @@ const submitComment = async () => {
   font-size: 13px;
   font-weight: 500;
   line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 /* 评论区域 */
@@ -241,5 +251,19 @@ const submitComment = async () => {
 .likes {
   font-size: 14px;
   color: #999;
+}
+.spottag {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  background: var(--el-color-info-light-9);
+  border-radius: 6px;
+  color: var(--el-color-info-dark-2);
+  overflow: hidden; /* 隐藏超出部分 */
+  text-overflow: ellipsis; /* 裁剪显示省略号 */
+  white-space: nowrap; /* 不换行 */
 }
 </style>

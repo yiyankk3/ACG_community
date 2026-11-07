@@ -54,12 +54,16 @@ const switchGood = async () => {
 /* 作者 */
 .author {
   align-self: flex-start;
+  max-width: 100%;
   font-size: 15px;
   font-weight: 500;
   padding: 3px 12px;
   color: #fff;
   border-radius: 8px;
   background: var(--el-color-primary-light-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 内容 */
@@ -68,5 +72,6 @@ const switchGood = async () => {
   font-size: 14px;
   font-weight: 500;
   color: #333;
+  overflow-wrap: anywhere;
 }
 </style>

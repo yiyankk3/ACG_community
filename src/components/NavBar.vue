@@ -36,12 +36,12 @@ const logOut = () => {
 /* 导航栏 */
 .nav {
   align-items: center;
-  position: relative;
 }
 
 /* 退出登录 */
 .out {
-  position: absolute;
-  right: 30px;
+  align-self: center;
+  margin-left: auto;
+  margin-right: 30px;
 }
 </style>

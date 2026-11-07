@@ -30,6 +30,8 @@ export interface Post {
   user: User
   comments?: Comment[]
   images?: string[] | null
+  spotId?: number | null
+  spot?: { id: number; name: string } | null
 }
 
 export interface Anime {

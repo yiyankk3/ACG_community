@@ -67,6 +67,17 @@
             <span>+</span>
           </el-upload>
         </el-form-item>
+        <el-form-item class="travelbox">
+          <el-checkbox class="checkbox" v-model="isTravel">游记</el-checkbox>
+          <el-select v-if="isTravel" v-model="selectedSpotId" placeholder="请选择关联地~" clearable>
+            <el-option
+              v-for="spot of currentSpots"
+              :key="spot.id"
+              :label="spot.name"
+              :value="spot.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-button @click="submitPublish">发布</el-button>
       </el-form>
     </div>
@@ -90,6 +101,7 @@ import { usePostStore } from '@/stores/post'
 import { useAnimeStore } from '@/stores/anime'
 import PostCard from '@/components/PostCard.vue'
 import { ElMessage } from 'element-plus'
+import { useSpotStore } from '@/stores/spot'
 
 const route = useRoute()
 const router = useRouter()
@@ -97,10 +109,32 @@ const animeStore = useAnimeStore()
 const userStore = useUserStore()
 const postStore = usePostStore()
 const interactionStore = useInteractionStore()
+const spotStore = useSpotStore()
 const loading = ref(true) // 加载态
 
 const animeId = Number(route.params.id)
 const anime = computed(() => animeStore.getById(animeId))
+
+// 从后端获取帖子
+onMounted(async () => {
+  try {
+    await Promise.all([
+      animeStore.ensureLoaded(),
+      postStore.fetchPosts(animeId),
+      interactionStore.loadFollows(),
+      spotStore.ensureLoaded(),
+    ])
+    if (!animeStore.getById(animeId)) router.replace({ name: 'notFound' })
+  } catch {
+  } finally {
+    loading.value = false
+  }
+})
+
+// 关联spot
+const isTravel = ref(false)
+const selectedSpotId = ref<number>()
+const currentSpots = computed(() => spotStore.spotList.filter((s) => s.animeId === animeId))
 
 // 上传图片
 const apiBase = import.meta.env.VITE_API_BASE_URL ?? '/api'
@@ -149,21 +183,6 @@ const switchFollow = async () => {
   } catch {}
 }
 
-// 从后端获取帖子
-onMounted(async () => {
-  try {
-    await Promise.all([
-      animeStore.ensureLoaded(),
-      postStore.fetchPosts(animeId),
-      interactionStore.loadFollows(),
-    ])
-    if (!animeStore.getById(animeId)) router.replace({ name: 'notFound' })
-  } catch {
-  } finally {
-    loading.value = false
-  }
-})
-
 // 发帖
 // 表单实例引用
 const formRef = ref<FormInstance>()
@@ -171,16 +190,14 @@ const formRef = ref<FormInstance>()
 const form = reactive({ title: '', content: '' })
 // 校验规则
 const rules: FormRules = {
-  title: {
-    required: true,
-    message: '请输入标题',
-    trigger: 'blur',
-  },
-  content: {
-    required: true,
-    message: '请输入内容',
-    trigger: 'blur',
-  },
+  title: [
+    { required: true, message: '请输入标题', trigger: 'blur' },
+    { max: 100, message: '标题不能超过100个字符', trigger: 'blur' },
+  ],
+  content: [
+    { required: true, message: '请输入内容', trigger: 'blur' },
+    { max: 5000, message: '内容不能超过5000个字符', trigger: 'blur' },
+  ],
 }
 const submitPublish = async () => {
   // 表单实例是否挂载
@@ -191,17 +208,25 @@ const submitPublish = async () => {
   } catch {
     return
   }
+  // 游记约束
+  if (isTravel.value && !selectedSpotId.value) {
+    ElMessage.warning('没有选择关联地~')
+    return
+  }
   try {
     await postStore.createPost({
       title: form.title,
       content: form.content,
       animeId,
       images: images.value,
+      spotId: isTravel.value ? selectedSpotId.value : undefined,
     })
     form.title = ''
     form.content = ''
     fileList.value = []
     images.value = []
+    isTravel.value = false
+    selectedSpotId.value = undefined
   } catch {
     return
   }
@@ -211,8 +236,9 @@ const submitPublish = async () => {
 <style scoped>
 /* 详情列表 */
 .detail {
-  display: flex;
   max-width: 1100px;
+  display: flex;
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 36px;
   gap: 40px;
@@ -291,6 +317,7 @@ const submitPublish = async () => {
   background-clip: text;
   letter-spacing: -0.5px;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .tags {
@@ -372,6 +399,7 @@ const submitPublish = async () => {
   font-size: 15px;
   font-weight: 400;
   letter-spacing: 0.2px;
+  overflow-wrap: anywhere;
 }
 
 /* Follow 按钮 */
@@ -401,6 +429,7 @@ const submitPublish = async () => {
 
 /* 发帖区域 */
 .publish {
+  box-sizing: border-box;
   max-width: 1100px;
   margin: 28px auto 0;
   padding: 28px 32px;
@@ -456,5 +485,37 @@ const submitPublish = async () => {
   grid-column: 1 / -1;
   justify-self: center;
   padding: 40px 0;
+}
+
+.travelbox {
+  display: flex;
+  gap: 10px;
+}
+
+/* 窄屏：详情区改上下排列，避免固定封面把正文挤成细条 */
+@media (max-width: 860px) {
+  .detail {
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+  }
+  .coverwrap {
+    flex: none;
+    width: 180px;
+    align-self: center;
+  }
+  .animetitle {
+    font-size: 24px;
+  }
+  .desc {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .publish {
+    padding: 20px;
+  }
+  .posts {
+    padding: 12px;
+  }
 }
 </style>

@@ -53,8 +53,12 @@ const rules: FormRules = {
     // required:true 非空校验
     // trigger:'blur' blur（失焦）时触发校验
     { required: true, message: '请输入账号', trigger: 'blur' },
+    { max: 50, message: '账号不能超过50个字符', trigger: 'blur' },
   ],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { max: 72, message: '密码不能超过72位', trigger: 'blur' },
+  ],
 }
 
 const loginIn = async () => {
@@ -78,11 +82,22 @@ const loginIn = async () => {
 </script>
 
 <style scoped>
+/* 表单卡片 */
+.base {
+  box-sizing: border-box;
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 32px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(107, 140, 168, 0.12);
+}
+
 .register {
   display: block;
   margin-top: 10px;
   text-decoration: none;
-  size: 13px;
+  font-size: 13px;
 }
 .info {
   color: var(--el-text-color-secondary);
